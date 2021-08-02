@@ -7,7 +7,6 @@ const jwt = require("./helpers/jwt");
 const errorHandler = require("./helpers/error-handler");
 const Pusher = require("pusher");
 const logger = require("morgan");
-const bcrypt = require("bcryptjs");
 // const puhserConfig = require("./config.json");
 // var pusher = new Pusher({
 //   appId: "1073236",
