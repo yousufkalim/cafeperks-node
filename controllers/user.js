@@ -6,8 +6,13 @@ const User = db.User;
 const Cart = db.Cart;
 const Table = db.Tables;
 const Stripe = require("stripe");
+const user = require("../models/user");
 const stripe_sk = config.stripe_sk;
 const stripe = Stripe(stripe_sk);
+
+const accountSid = process.env.TWILIO_ACCOUNT_SID;
+const authToken = process.env.TWILIO_AUTH_TOKEN;
+const twilio = require("twilio")(accountSid, authToken);
 
 module.exports = {
   authenticate,
@@ -21,6 +26,7 @@ module.exports = {
   updateUserByadminSide,
   addCreditCard,
   removeCreditCard,
+  verifyOTP,
 };
 
 async function authenticate(req, res, next) {
@@ -169,7 +175,7 @@ async function getById(req, res, next) {
   }
 }
 
-async function createSocial(userParam) {
+async function createSocial(req, res, next) {
   try {
     // validate
 
@@ -224,17 +230,65 @@ async function create(req, res, next) {
       throw 'Email "' + req.body.email + '" is already taken';
     }
 
+    // Validating phone number
+    if (await User.findOne({ phone: req.body.phone })) {
+      throw 'Phone number "' + req.body.phone + '" already exist';
+    }
+
     const user = new User(req.body);
+
+    // genrate 6 digit otp
+    let date = new Date();
+
+    const otp = date
+      .getTime()
+      .toString()
+      .slice(date.getTime().toString().length - 6);
 
     // hash password
     if (req.body.password) {
       user.password = bcrypt.hashSync(req.body.password, 10);
       user.cartCount = await getCartCount(user.id);
+      user.otp = otp;
     }
 
-    // save user
-    await user.save();
-    res.json({ status: 200, message: "successfully register" });
+    // sending otp to number
+    twilio.messages
+      .create({
+        body: otp,
+        from: process.env.TWILIO_NUMBER,
+        to: req.body.phone,
+      })
+      .then(async () => {
+        console.log("OTP sent");
+        // save user
+        await user.save();
+        return res.json({ status: 200, message: "successfully register" });
+      })
+      .catch((e) => {
+        console.error(e.code, e.message);
+        return res.send({ status: 500, message: e.message });
+      });
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function verifyOTP(req, res, next) {
+  try {
+    let user = await User.findOne({ otp: req.body.otp });
+    if (!user) {
+      throw "Invalid OTP";
+    } else {
+      if (user.isVerified == false) {
+        user.isVerified = true;
+        user.otp = null;
+        userData = await user.save();
+        res.json({ user: userData });
+      } else {
+        throw "User already verified";
+      }
+    }
   } catch (err) {
     next(err);
   }
@@ -303,7 +357,7 @@ async function updateUserByadminSide(req, res, next) {
   }
 }
 
-async function addCreditCard(user_id, body) {
+async function addCreditCard(req, res, next) {
   try {
     const { name, token, lastFourDigits } = req.body;
 

@@ -29,7 +29,8 @@
         "nodemailer": "^6.4.11",
         "pusher": "^3.0.1",
         "rootpath": "^0.1.2",
-        "stripe": "^8.157.0"
+        "stripe": "^8.157.0",
+        "twilio": "^3.66.1"
     },
     "devDependencies": {
         "nodemon": "^2.0.4"

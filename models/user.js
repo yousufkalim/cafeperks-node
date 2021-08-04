@@ -3,6 +3,7 @@ const Schema = mongoose.Schema;
 
 const schema = new Schema({
   email: { type: String, required: true },
+  phone: { type: String, required: true },
   password: { type: String, required: true },
   firstName: { type: String, required: true },
   lastName: { type: String, required: true },
@@ -17,6 +18,8 @@ const schema = new Schema({
     customerId: String,
     isNull: { type: Boolean, default: true },
   },
+  otp: { type: String, default: null },
+  isVerified: { type: Boolean, default: false },
 });
 
 schema.set("toJSON", {
