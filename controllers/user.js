@@ -282,7 +282,7 @@ async function verifyOTP(req, res, next) {
     } else {
       if (user.isVerified == false) {
         user.isVerified = true;
-        user.otp = null;
+        user.set("otp", undefined, { strict: false });
         userData = await user.save();
         res.json({ user: userData });
       } else {
