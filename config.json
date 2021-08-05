@@ -8,5 +8,9 @@
     "key": "d79fc14e3d2ace9e71d1",
     "pusherSecret": "f394aafba56eaa6878da",
     "cluster": "ap2",
-    "encrypted": true
+    "encrypted": true,
+
+    "TWILIO_ACCOUNT_SID": "TWILIO_ACCOUNT_SID_REDACTED",
+    "TWILIO_AUTH_TOKEN": "e2364847cca55614555eaf7c5cdb9553",
+    "TWILIO_NUMBER":"+12564190237"
 }

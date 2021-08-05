@@ -10,8 +10,13 @@ const user = require("../models/user");
 const stripe_sk = config.stripe_sk;
 const stripe = Stripe(stripe_sk);
 
-const accountSid = process.env.TWILIO_ACCOUNT_SID;
-const authToken = process.env.TWILIO_AUTH_TOKEN;
+const {
+  TWILIO_ACCOUNT_SID,
+  TWILIO_AUTH_TOKEN,
+  TWILIO_NUMBER,
+} = require("../config.json");
+const accountSid = TWILIO_ACCOUNT_SID;
+const authToken = TWILIO_AUTH_TOKEN;
 const twilio = require("twilio")(accountSid, authToken);
 
 module.exports = {
@@ -256,17 +261,15 @@ async function create(req, res, next) {
     twilio.messages
       .create({
         body: otp,
-        from: process.env.TWILIO_NUMBER,
+        from: TWILIO_NUMBER,
         to: req.body.phone,
       })
       .then(async () => {
-        console.log("OTP sent");
         // save user
         await user.save();
         return res.json({ status: 200, message: "successfully register" });
       })
       .catch((e) => {
-        console.error(e.code, e.message);
         return res.send({ status: 500, message: e.message });
       });
   } catch (err) {
@@ -280,14 +283,10 @@ async function verifyOTP(req, res, next) {
     if (!user) {
       throw "Invalid OTP";
     } else {
-      if (user.isVerified == false) {
-        user.isVerified = true;
-        user.set("otp", undefined, { strict: false });
-        userData = await user.save();
-        res.json({ user: userData });
-      } else {
-        throw "User already verified";
-      }
+      user.isVerified = true;
+      user.set("otp", undefined, { strict: false });
+      userData = await user.save();
+      res.json({ user: userData });
     }
   } catch (err) {
     next(err);

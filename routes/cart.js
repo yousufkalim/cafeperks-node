@@ -9,9 +9,9 @@ const {
   removeAll,
   changeQuantityInCart,
 } = require("../controllers/cart");
-router.post("/clear_cart", removeAll);
-// routes
 
+// routes
+router.post("/clear_cart", removeAll);
 router.post("/AddtoCart", create);
 router.get("/", getAll);
 router.get("/:user_id", getById);
