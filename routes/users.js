@@ -13,6 +13,7 @@ const {
   addCreditCard,
   removeCreditCard,
   verifyOTP,
+  resendOTP,
 } = require("../controllers/user");
 
 // routes
@@ -31,6 +32,7 @@ router.put("/addCreditCard/:id", addCreditCard); // Id in Params is User Id
 router.put("/removeCreditCard/:id", removeCreditCard); // Id in Params is User Id
 router.delete("/:id", _delete);
 router.post("/verifyotp", verifyOTP);
+router.post("/resendOTP", resendOTP);
 
 module.exports = router;
 

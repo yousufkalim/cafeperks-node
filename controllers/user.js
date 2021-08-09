@@ -32,6 +32,7 @@ module.exports = {
   addCreditCard,
   removeCreditCard,
   verifyOTP,
+  resendOTP,
 };
 
 async function authenticate(req, res, next) {
@@ -268,6 +269,28 @@ async function create(req, res, next) {
         // save user
         await user.save();
         return res.json({ status: 200, message: "successfully register" });
+      })
+      .catch((e) => {
+        return res.send({ status: 500, message: e.message });
+      });
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function resendOTP(req, res, next) {
+  try {
+    const user = await User.findOne({ phone: req.body.phone });
+    // sending otp to number
+    twilio.messages
+      .create({
+        body: user.otp,
+        from: TWILIO_NUMBER,
+        to: req.body.phone,
+      })
+      .then(async () => {
+        // save user
+        return res.send({ status: 200, message: "OTP resent" });
       })
       .catch((e) => {
         return res.send({ status: 500, message: e.message });
