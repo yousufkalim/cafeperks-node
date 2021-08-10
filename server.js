@@ -24,8 +24,8 @@ const logger = require("morgan");
 app.use(cors());
 app.use(logger("dev"));
 const path = require("path");
-app.use(bodyParser.urlencoded({ extended: false }));
-app.use(bodyParser.json());
+app.use(express.urlencoded({ extended: false }));
+app.use(express.json());
 
 // app.use('/uploads/restaurant',express.static(path.join(__dirname,'uploads/restaurant')))
 // app.use('/uploads/dishes',express.static(path.join(__dirname,'uploads/dishes')))

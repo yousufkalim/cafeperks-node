@@ -1,4 +1,4 @@
-﻿const config = require("../config.json");
+﻿const configs = require("../config.json");
 const jwt = require("jsonwebtoken");
 const bcrypt = require("bcryptjs");
 const db = require("../helpers/db");
@@ -7,7 +7,7 @@ const Cart = db.Cart;
 const Table = db.Tables;
 const Stripe = require("stripe");
 const user = require("../models/user");
-const stripe_sk = config.stripe_sk;
+const stripe_sk = configs.stripe_sk;
 const stripe = Stripe(stripe_sk);
 
 const {
@@ -68,6 +68,8 @@ async function authenticate(req, res, next) {
         : res
             .status(400)
             .json({ status: 400, message: "email or password is incorrect" });
+    } else {
+      res.status(400).send("Email or Password is invalid.")
     }
   } catch (err) {
     next(err);
