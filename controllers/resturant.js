@@ -27,10 +27,10 @@ module.exports = {
 
 async function authenticate(req, res, next) {
   try {
-    const user = await Resturant.findOne({ email: req.body.username });
+    let user = await Resturant.findOne({ email: req.body.username });
 
     if (user && bcrypt.compareSync(req.body.password, user.password)) {
-      const token = jwt.sign({ sub: user.id }, configs.secret, {
+      const token = jwt.sign({ sub: user.id }, config.secret, {
         expiresIn: "7d",
       });
       const id = user.id;
