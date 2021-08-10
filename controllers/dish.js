@@ -349,6 +349,11 @@ async function create(req, res, next) {
     let userParams = req.body;
 
     const dish = new Dishes(userParams);
+
+    if (userParams.discount_price) {
+      dish.discount = true;
+    }
+
     // save user
     const Dishdata = await dish.save();
 
