@@ -9,7 +9,7 @@
   },
   "scripts": {
     "devStart": "nodemon ./server.js",
-    "deploy": "git pull origin main && pm2 restart 0"
+    "deploy": "git pull origin main && npm install && pm2 restart 0"
   },
   "dependencies": {
     "axios": "^0.21.1",

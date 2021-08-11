@@ -3,23 +3,22 @@ require("dotenv").config();
 const express = require("express");
 const app = express();
 const cors = require("cors");
-const bodyParser = require("body-parser");
-const jwt = require("./helpers/jwt");
 const errorHandler = require("./helpers/error-handler");
 const Pusher = require("pusher");
 const logger = require("morgan");
-// const puhserConfig = require("./config.json");
-// var pusher = new Pusher({
-//   appId: "1073236",
-//   key: "d79fc14e3d2ace9e71d1",
-//   Secret: "f394aafba56eaa6878da",
-//   cluster: "ap2",
-//   encrypted: true,
-// });
+const { appId, key, secret, cluster } = require("./config.json");
 
-// pusher.trigger("my-channel", "my-event", {
-//   message: "hello world",
-// });
+const pusher = new Pusher({
+  appId,
+  key,
+  secret,
+  cluster,
+  useTLS: true,
+});
+
+pusher.trigger("my-channel", "my-event", {
+  message: "hello world",
+});
 
 app.use(cors());
 app.use(logger("dev"));
