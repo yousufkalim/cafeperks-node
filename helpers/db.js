@@ -48,4 +48,5 @@ module.exports = {
   Rating: require("../models/rating"),
   RatingQueue: require("../models/ratingQueue"),
   Filters: require("../models/filter"),
+  Slider: require("../models/slider"),
 };

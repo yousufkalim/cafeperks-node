@@ -61,6 +61,8 @@ app.use("/filter", require("./routes/filter"));
 
 app.use("/tables", require("./routes/tables"));
 
+app.use("/slider", require("./routes/slider"));
+
 // global error handler
 app.use(errorHandler);
 
