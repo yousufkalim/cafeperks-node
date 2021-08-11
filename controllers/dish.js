@@ -4,6 +4,7 @@ const bcrypt = require("bcryptjs");
 const db = require("../helpers/db");
 const { Dish } = require("../helpers/db");
 const Dishes = db.Dish;
+const Category = db.Category;
 const filterTypes = ["dish", "cuisine", "cost", "special"];
 const costTypes = { lower: "lower", between: "between", above: "above" };
 
@@ -348,6 +349,10 @@ async function create(req, res, next) {
   try {
     let userParams = req.body;
 
+    if (!userParams.category) {
+      let category = await Category.findOne({ category: "other" });
+      userParams.category = category._id;
+    }
     const dish = new Dishes(userParams);
 
     if (userParams.discount_price) {
