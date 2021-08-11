@@ -35,7 +35,7 @@ async function authenticate({ username, password }) {
   }
 }
 
-async function getAll() {
+async function getAll(req, res, next) {
   try {
     const dishes = await Dishes.find()
       .populate("resturant_id")
