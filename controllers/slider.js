@@ -6,6 +6,7 @@ module.exports = {
   update,
 };
 
+// getting all images
 async function getAll(req, res, next) {
   try {
     const slider = await Slider.find();
@@ -15,10 +16,10 @@ async function getAll(req, res, next) {
   }
 }
 
+// updating images
 async function update(req, res, next) {
   try {
     const slider = await Slider.findOne();
-    console.log(slider);
     const images = req.body.images;
 
     switch (images.length) {

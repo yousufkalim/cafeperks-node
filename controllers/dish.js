@@ -43,7 +43,9 @@ async function getAll(req, res, next) {
       .populate("dish_type")
       .populate("cuisine_type")
       .populate("special_item")
+      .populate("category")
       .exec();
+
     const filteredDishes = dishes.filter((item) => item.resturant_id !== null);
     res.json({ status: 200, dishes: filteredDishes });
   } catch (err) {
@@ -349,6 +351,7 @@ async function create(req, res, next) {
   try {
     let userParams = req.body;
 
+    // adding other as default category
     if (!userParams.category) {
       let category = await Category.findOne({ category: "other" });
       userParams.category = category._id;
