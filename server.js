@@ -34,6 +34,7 @@ app.use(express.json());
 app.use("/uploads/restaurant", express.static("uploads/restaurant"));
 app.use("/uploads/dishes", express.static("uploads/dishes"));
 app.use("/uploads/qrCodes", express.static("uploads/qrCodes"));
+app.use("/", express.static("views"));
 
 // use JWT auth to secure the api
 //app.use(jwt());
