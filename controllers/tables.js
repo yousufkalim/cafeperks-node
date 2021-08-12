@@ -6,6 +6,7 @@ const Pusher = require("pusher");
 const chatModel = require("../models/chat");
 const fs = require("fs");
 const { nextTick } = require("process");
+const { appId, key, secret, cluster } = require("../config.json");
 
 const Tables = db.Tables;
 const Chat = db.Chat;
@@ -21,12 +22,12 @@ module.exports = {
   unAssignAfterInterval,
 };
 
-var pusher = new Pusher({
-  appId: "1073236",
-  key: "d79fc14e3d2ace9e71d1",
-  Secret: "f394aafba56eaa6878da",
-  cluster: "ap2",
-  encrypted: true,
+const pusher = new Pusher({
+  appId,
+  key,
+  secret,
+  cluster,
+  useTLS: true,
 });
 
 async function getAll(req, res, next) {

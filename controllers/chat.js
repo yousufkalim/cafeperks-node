@@ -13,12 +13,14 @@ module.exports = {
   _delete,
 };
 const Pusher = require("pusher");
-var pusher = new Pusher({
-  appId: "1073236",
-  key: "d79fc14e3d2ace9e71d1",
-  secret: "f394aafba56eaa6878da",
-  cluster: "ap2",
-  encrypted: true,
+const { appId, key, secret, cluster } = require("../config.json");
+
+const pusher = new Pusher({
+  appId,
+  key,
+  secret,
+  cluster,
+  useTLS: true,
 });
 
 async function getAll(req, res, next) {
