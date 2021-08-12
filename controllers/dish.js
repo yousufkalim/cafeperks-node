@@ -5,7 +5,7 @@ const db = require("../helpers/db");
 const { Dish } = require("../helpers/db");
 const Dishes = db.Dish;
 const Category = db.Category;
-const filterTypes = ["dish", "cuisine", "cost", "special"];
+const filterTypes = ["dish", "cost"];
 const costTypes = { lower: "lower", between: "between", above: "above" };
 
 module.exports = {
@@ -41,8 +41,8 @@ async function getAll(req, res, next) {
     const dishes = await Dishes.find()
       .populate("resturant_id")
       .populate("dish_type")
-      .populate("cuisine_type")
-      .populate("special_item")
+      // .populate("cuisine_type")
+      // .populate("special_item")
       .populate("category")
       .exec();
 
@@ -66,18 +66,18 @@ async function createFiterObject(filter, dishes) {
         }
       });
       break;
-    case filterTypes[1]:
-      dishes.forEach((element) => {
-        //   console.log(JSON.stringify(filter.id, null, 2));
+    // case filterTypes[1]:
+    //   dishes.forEach((element) => {
+    //     //   console.log(JSON.stringify(filter.id, null, 2));
 
-        if (
-          element.cuisine_type != undefined &&
-          element.cuisine_type == filter.id
-        ) {
-          filteredIds.push({ cuisine_type: filter.id });
-        }
-      });
-      break;
+    //     if (
+    //       element.cuisine_type != undefined &&
+    //       element.cuisine_type == filter.id
+    //     ) {
+    //       filteredIds.push({ cuisine_type: filter.id });
+    //     }
+    //   });
+    //   break;
 
     // case filterTypes[2]:
     //   //console.log("");
@@ -106,17 +106,17 @@ async function createFiterObject(filter, dishes) {
     //   });
     //   break;
 
-    case filterTypes[3]:
-      dishes.forEach((element) => {
-        if (
-          element.special_item != undefined &&
-          element.special_item == filter.id
-        ) {
-          filteredArray.push({ special_item: filter.id });
-        }
-      });
+    // case filterTypes[3]:
+    //   dishes.forEach((element) => {
+    //     if (
+    //       element.special_item != undefined &&
+    //       element.special_item == filter.id
+    //     ) {
+    //       filteredArray.push({ special_item: filter.id });
+    //     }
+    //   });
 
-      break;
+    //   break;
   }
   // if (filteredArray.length != 0) {
   //  this.filteredArrayTemp = [...this.filteredArrayTemp, ...filteredArray];
@@ -130,7 +130,7 @@ async function filter(req, res, next) {
   try {
     const options = {
       page: req.params.pageNum,
-      populate: ["resturant_id", "dish_type", "cuisine_type", "special_item"],
+      populate: ["resturant_id", "dish_type"],
 
       limit: 4,
       collation: {
@@ -199,18 +199,18 @@ function filterArray(filter, dishes) {
         }
       });
       break;
-    case filterTypes[1]:
-      dishes.forEach((element) => {
-        //console.log(JSON.stringify(element, null, 2));
-        if (
-          element.cuisine_type != undefined &&
-          element.cuisine_type.id === filter.id
-        ) {
-          // console.log("inside 0");
-          filteredArray.push(element);
-        }
-      });
-      break;
+    // case filterTypes[1]:
+    //   dishes.forEach((element) => {
+    //     //console.log(JSON.stringify(element, null, 2));
+    //     if (
+    //       element.cuisine_type != undefined &&
+    //       element.cuisine_type.id === filter.id
+    //     ) {
+    //       // console.log("inside 0");
+    //       filteredArray.push(element);
+    //     }
+    //   });
+    //   break;
 
     case filterTypes[2]:
       //console.log("");
@@ -239,17 +239,17 @@ function filterArray(filter, dishes) {
       });
       break;
 
-    case filterTypes[3]:
-      dishes.forEach((element) => {
-        if (
-          element.special_item != undefined &&
-          element.special_item.id == filter.id
-        ) {
-          filteredArray.push(element);
-        }
-      });
+    // case filterTypes[3]:
+    //   dishes.forEach((element) => {
+    //     if (
+    //       element.special_item != undefined &&
+    //       element.special_item.id == filter.id
+    //     ) {
+    //       filteredArray.push(element);
+    //     }
+    //   });
 
-      break;
+    //   break;
   }
   if (filteredArray.length != 0) {
     //  this.filteredArrayTemp = [...this.filteredArrayTemp, ...filteredArray];
@@ -261,7 +261,7 @@ async function getAllWithPagination(req, res, next) {
   try {
     const options = {
       page: req.params.pageNum,
-      populate: ["resturant_id", "dish_type", "cuisine_type", "special_item"],
+      populate: ["resturant_id", "dish_type"],
 
       limit: 4,
       collation: {
@@ -307,8 +307,8 @@ async function getById(req, res, next) {
       .where({ resturant_id: req.params.id })
       .populate("resturant_id")
       .populate("dish_type")
-      .populate("cuisine_type")
-      .populate("special_item")
+      // .populate("cuisine_type")
+      // .populate("special_item")
       .exec();
     user ? res.json(user) : res.sendStatus(404);
   } catch (err) {
@@ -322,8 +322,8 @@ async function current(req, res, next) {
       .where({ resturant_id: req.user.sub })
       .populate("resturant_id")
       .populate("dish_type")
-      .populate("cuisine_type")
-      .populate("special_item")
+      // .populate("cuisine_type")
+      // .populate("special_item")
       .exec();
     user ? res.json(user) : res.sendStatus(404);
   } catch (err) {
@@ -337,8 +337,8 @@ async function getByIdForUpdate(req, res, next) {
       .where({ _id: req.params.id })
       .populate("resturant_id")
       .populate("dish_type")
-      .populate("cuisine_type")
-      .populate("special_item")
+      // .populate("cuisine_type")
+      // .populate("special_item")
       .exec();
     console.log(JSON.stringify(user, null, 2));
     user ? res.json(user) : res.sendStatus(404);
@@ -404,8 +404,8 @@ async function getFilteredDishes(req, res, next) {
   try {
     const {
       dish_type,
-      cuisine_type,
-      special_item,
+      // cuisine_type,
+      // special_item,
       cost_type,
       low_cost,
       high_cost,
@@ -419,35 +419,35 @@ async function getFilteredDishes(req, res, next) {
           name: dish_type,
         },
       },
-      {
-        path: "special_item",
-        select: "name",
-        match: {
-          name: { $in: special_item },
-        },
-      },
+      // {
+      //   path: "special_item",
+      //   select: "name",
+      //   match: {
+      //     name: { $in: special_item },
+      //   },
+      // },
     ];
 
-    if (cuisine_type.some((item) => item === "all")) {
-      options.push({
-        path: "resturant_id",
-        populate: {
-          path: "cuisine_type",
-          select: "name",
-        },
-      });
-    } else {
-      options.push({
-        path: "resturant_id",
-        populate: {
-          path: "cuisine_type",
-          select: "name",
-          match: {
-            name: { $in: cuisine_type },
-          },
-        },
-      });
-    }
+    // if (cuisine_type.some((item) => item === "all")) {
+    //   options.push({
+    //     path: "resturant_id",
+    //     populate: {
+    //       path: "cuisine_type",
+    //       select: "name",
+    //     },
+    //   });
+    // } else {
+    //   options.push({
+    //     path: "resturant_id",
+    //     populate: {
+    //       path: "cuisine_type",
+    //       select: "name",
+    //       match: {
+    //         name: { $in: cuisine_type },
+    //       },
+    //     },
+    //   });
+    // }
 
     const dishes = await Dishes.find().populate(options);
 
@@ -458,8 +458,8 @@ async function getFilteredDishes(req, res, next) {
         (item) =>
           item.dish_type !== null &&
           item.resturant_id &&
-          item.resturant_id.cuisine_type !== null &&
-          item.special_item.length > 0 &&
+          // item.resturant_id.cuisine_type !== null &&
+          // item.special_item.length > 0 &&
           parseInt(item.price) <= parseInt(low_cost)
       );
     } else if (cost_type === "above") {
@@ -467,8 +467,8 @@ async function getFilteredDishes(req, res, next) {
         (item) =>
           item.dish_type !== null &&
           item.resturant_id &&
-          item.resturant_id.cuisine_type !== null &&
-          item.special_item.length > 0 &&
+          // item.resturant_id.cuisine_type !== null &&
+          // item.special_item.length > 0 &&
           parseInt(item.price) >= parseInt(high_cost)
       );
     } else if (cost_type === "between") {
@@ -476,8 +476,8 @@ async function getFilteredDishes(req, res, next) {
         (item) =>
           item.dish_type !== null &&
           item.resturant_id &&
-          item.resturant_id.cuisine_type !== null &&
-          item.special_item.length > 0 &&
+          // item.resturant_id.cuisine_type !== null &&
+          // item.special_item.length > 0 &&
           parseInt(item.price) > parseInt(low_cost) &&
           parseInt(item.price) < parseInt(high_cost)
       );
