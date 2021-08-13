@@ -120,6 +120,15 @@ async function create(req, res, next) {
       dish_id.push(element.dish_id.id);
     });
 
+    if (socket) {
+      socket.emit("order", {
+        ...order._doc,
+        for: "restaurant",
+      });
+    } else {
+      return res.status(404).sendStatus("Restaurant is not available.");
+    }
+
     const orderData = await order.save();
 
     await orderData
@@ -135,12 +144,6 @@ async function create(req, res, next) {
     };
     const rating = new RatingQueue(ratingParams);
     await rating.save();
-    console.log(JSON.stringify(rating));
-
-    socket.emit("order", {
-      ...orderData._doc,
-      for: "restaurant",
-    });
 
     res.json({ status: "200", message: "successfully Add", orderData });
   } catch (err) {
