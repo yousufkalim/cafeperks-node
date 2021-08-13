@@ -12,12 +12,13 @@ const Chat = db.Chat;
 const Pusher = require("pusher");
 const Rating = db.Rating;
 const RatingQueue = db.RatingQueue;
-var pusher = new Pusher({
-  appId: "1073236",
-  key: "d79fc14e3d2ace9e71d1",
-  Secret: "f394aafba56eaa6878da",
-  cluster: "ap2",
-  encrypted: true,
+const { appId, key, secret, cluster } = require("../config.json");
+const pusher = new Pusher({
+  appId,
+  key,
+  secret,
+  cluster,
+  useTLS: true,
 });
 const mongoose = require("mongoose");
 const Stripe = require("stripe");

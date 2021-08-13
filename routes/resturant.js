@@ -4,7 +4,7 @@ const {
   authenticate,
   getAll,
   getById,
-  create,
+  // create,
   update,
   _delete,
   updateRestaurantById,
@@ -34,7 +34,9 @@ router.post("/authenticate", authenticate);
 //   { name: "back", maxCount: 1 },
 //   { name: "resturant_image", maxCount: 1 },
 // ]), register);
-router.post("/register", create);
+
+// don't need in cafe perks
+// router.post("/register", create);
 
 router.get("/", getAll);
 router.get("/current", curret);
