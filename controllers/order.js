@@ -4,6 +4,7 @@ const bcrypt = require("bcryptjs");
 const db = require("../helpers/db");
 const { urlencoded } = require("body-parser");
 const { use } = require("../routes/dish");
+const socket = require("../server");
 const Cart = db.Cart;
 const Dish = db.Dish;
 const Order = db.Order;
@@ -136,11 +137,10 @@ async function create(req, res, next) {
     await rating.save();
     console.log(JSON.stringify(rating));
 
-    pusher.trigger(userParams.resturant_id, "food-ordered", {
+    socket.emit("order", {
       ...orderData._doc,
       for: "restaurant",
     });
-    // pusher.trigger(userParams.user_id, "food-ordered", orderData);
 
     res.json({ status: "200", message: "successfully Add", orderData });
   } catch (err) {
@@ -152,7 +152,6 @@ async function updateStatus(req, res, next) {
   // console.log(doc);
   // doc.order_status = userParam.order_status;
   // const updateStatus = await doc.save();
-  // pusher.trigger("orderStatusChangeChannel", "status-changed", updateStatus);
 
   // return updateStatus;
 

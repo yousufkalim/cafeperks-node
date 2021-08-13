@@ -6,18 +6,20 @@ const cors = require("cors");
 const errorHandler = require("./helpers/error-handler");
 const Pusher = require("pusher");
 const logger = require("morgan");
-const { appId, key, secret, cluster } = require("./config.json");
-
-const pusher = new Pusher({
-  appId,
-  key,
-  secret,
-  cluster,
-  useTLS: true,
+const server = require("http").createServer(app);
+const io = require("socket.io")(server, {
+  cors: {
+    origin: "*",
+  },
 });
 
-pusher.trigger("my-channel", "my-event", {
-  message: "hello world",
+// Socket Connection
+io.on("connection", (socket) => {
+  console.log("User Connected");
+  var useris = socket.handshake.query.userConnectionId;
+  socket.join(useris);
+  exports.socket = socket;
+  exports.io = io;
 });
 
 app.use(cors());
@@ -70,6 +72,6 @@ app.use(errorHandler);
 
 // start server
 const port = process.env.PORT || 5000;
-const server = app.listen(port, function () {
+server.listen(port, function () {
   console.log("Server listening on port " + port);
 });
