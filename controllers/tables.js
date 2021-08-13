@@ -206,12 +206,12 @@ async function assignTable(req, res, next) {
     }
     await user.save();
     console.log("\n user outside \n" + JSON.stringify(user, null, 2));
-    await unAssignAfterInterval(req.params.id, req.body);
+    await unAssignAfterInterval(req, res, next);
     pusher.trigger("my-channel", "table-assigned", {
       message: user,
     });
     //unAssignAfterInterval(id, userParam);
-    data = user
+    data = await user
       .populate("resturant_id")
       .populate("users_id")
       .populate("chats_id")
