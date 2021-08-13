@@ -10,15 +10,6 @@ const user = require("../models/user");
 const stripe_sk = configs.stripe_sk;
 const stripe = Stripe(stripe_sk);
 
-const {
-  TWILIO_ACCOUNT_SID,
-  TWILIO_AUTH_TOKEN,
-  TWILIO_NUMBER,
-} = require("../config.json");
-const accountSid = TWILIO_ACCOUNT_SID;
-const authToken = TWILIO_AUTH_TOKEN;
-const twilio = require("twilio")(accountSid, authToken);
-
 module.exports = {
   authenticate,
   getAll,
