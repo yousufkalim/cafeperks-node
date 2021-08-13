@@ -10,15 +10,6 @@ const user = require("../models/user");
 const stripe_sk = configs.stripe_sk;
 const stripe = Stripe(stripe_sk);
 
-const {
-  TWILIO_ACCOUNT_SID,
-  TWILIO_AUTH_TOKEN,
-  TWILIO_NUMBER,
-} = require("../config.json");
-const accountSid = TWILIO_ACCOUNT_SID;
-const authToken = TWILIO_AUTH_TOKEN;
-const twilio = require("twilio")(accountSid, authToken);
-
 module.exports = {
   authenticate,
   getAll,
@@ -31,8 +22,6 @@ module.exports = {
   updateUserByadminSide,
   addCreditCard,
   removeCreditCard,
-  verifyOTP,
-  resendOTP,
 };
 
 async function authenticate(req, res, next) {
@@ -70,7 +59,7 @@ async function authenticate(req, res, next) {
             .status(400)
             .json({ status: 400, message: "email or password is incorrect" });
     } else {
-      res.status(400).send("Email or Password is invalid.")
+      res.status(400).send("Email or Password is invalid.");
     }
   } catch (err) {
     next(err);
@@ -238,81 +227,17 @@ async function create(req, res, next) {
       throw 'Email "' + req.body.email + '" is already taken';
     }
 
-    // Validating phone number
-    if (await User.findOne({ phone: req.body.phone })) {
-      throw 'Phone number "' + req.body.phone + '" already exist';
-    }
-
     const user = new User(req.body);
-
-    // genrate 6 digit otp
-    let date = new Date();
-
-    const otp = date
-      .getTime()
-      .toString()
-      .slice(date.getTime().toString().length - 6);
 
     // hash password
     if (req.body.password) {
       user.password = bcrypt.hashSync(req.body.password, 10);
       user.cartCount = await getCartCount(user.id);
-      user.otp = otp;
     }
 
-    // sending otp to number
-    twilio.messages
-      .create({
-        body: otp,
-        from: TWILIO_NUMBER,
-        to: req.body.phone,
-      })
-      .then(async () => {
-        // save user
-        await user.save();
-        return res.json({ status: 200, message: "successfully register" });
-      })
-      .catch((e) => {
-        return res.send({ status: 500, message: e.message });
-      });
-  } catch (err) {
-    next(err);
-  }
-}
-
-async function resendOTP(req, res, next) {
-  try {
-    const user = await User.findOne({ phone: req.body.phone });
-    // sending otp to number
-    twilio.messages
-      .create({
-        body: user.otp,
-        from: TWILIO_NUMBER,
-        to: req.body.phone,
-      })
-      .then(async () => {
-        // save user
-        return res.send({ status: 200, message: "OTP resent" });
-      })
-      .catch((e) => {
-        return res.send({ status: 500, message: e.message });
-      });
-  } catch (err) {
-    next(err);
-  }
-}
-
-async function verifyOTP(req, res, next) {
-  try {
-    let user = await User.findOne({ otp: req.body.otp });
-    if (!user) {
-      throw "Invalid OTP";
-    } else {
-      user.isVerified = true;
-      user.set("otp", undefined, { strict: false });
-      userData = await user.save();
-      res.json({ user: userData });
-    }
+    // save user
+    await user.save();
+    return res.json({ status: 200, message: "successfully register" });
   } catch (err) {
     next(err);
   }

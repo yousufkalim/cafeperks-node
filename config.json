@@ -7,9 +7,5 @@
   "appId": "1248642",
   "key": "5e29081c4ab553895931",
   "secret": "ad9cec439f86a3061e11",
-  "cluster": "ap2",
-
-  "TWILIO_ACCOUNT_SID": "TWILIO_ACCOUNT_SID_REDACTED",
-  "TWILIO_AUTH_TOKEN": "c68a7f52da97e2baed3d84da7d62ee64",
-  "TWILIO_NUMBER": "+18508163148"
+  "cluster": "ap2"
 }
