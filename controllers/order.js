@@ -122,12 +122,12 @@ async function create(req, res, next) {
     });
 
     if (socket) {
-      socket.emit("order", {
+      socket.socket.emit("order", {
         ...order._doc,
         for: "restaurant",
       });
     } else {
-      return res.status(404).sendStatus("Restaurant is not available.");
+      return res.status(404).send("Restaurant is not available.");
     }
 
     const orderData = await order.save();
@@ -148,6 +148,7 @@ async function create(req, res, next) {
 
     res.json({ status: "200", message: "successfully Add", orderData });
   } catch (err) {
+    console.log(err)
     next(err);
   }
 }
