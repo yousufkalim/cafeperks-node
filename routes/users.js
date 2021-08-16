@@ -13,18 +13,29 @@ const {
   addCreditCard,
   removeCreditCard,
 } = require("../controllers/user");
+const multer = require("multer");
+
+var storage = multer.diskStorage({
+  destination: function (req, file, cb) {
+    cb(null, "uploads/users");
+  },
+  filename: function (req, file, cb) {
+    cb(null, Date.now() + "-" + file.originalname);
+  },
+});
+const uploadUsers = multer({ storage: storage });
 
 // routes
 router.post("/authenticate", authenticate);
 router.post("/authenticate_social", authenticateSocial);
 
-router.post("/register", create);
+router.post("/register", uploadUsers.single("photo"), create);
 router.post("/register_social", createSocial);
 
 router.get("/", getAll);
 router.get("/current", getCurrent);
 router.get("/:id", getById);
-router.put("/:id", update);
+router.put("/:id", uploadUsers.single("photo"), update);
 router.put("/updateuserbyadmin/:id", updateUserByadminSide);
 router.put("/addCreditCard/:id", addCreditCard); // Id in Params is User Id
 router.put("/removeCreditCard/:id", removeCreditCard); // Id in Params is User Id
