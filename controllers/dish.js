@@ -381,20 +381,35 @@ async function create(req, res, next) {
 
 async function update(req, res, next) {
   try {
-    const user = await Dishes.findById(req.params.id);
+    // const user = await Dishes.findById(req.params.id);
 
-    if (user != null) {
-      if (req.files != undefined && req.files.length != 0) {
-        const filePaths = [];
-        req.files.forEach((element) => {
-          filePaths.push(element.path);
-        });
-        req.body.dish_images = filePaths;
-      }
+    // if (user != null) {
+    //   if (req.files != undefined && req.files.length != 0) {
+    //     const filePaths = [];
+    //     req.files.forEach((element) => {
+    //       filePaths.push(element.path);
+    //     });
+    //     req.body.dish_images = filePaths;
+    //   }
+    // }
+
+    // await Dishes.findByIdAndUpdate(req.params.id, req.body);
+    // res.json({ success: true });
+
+    if (req.files != undefined && req.files.length != 0) {
+      const filePaths = [];
+      req.files.forEach((element) => {
+        filePaths.push(element.path);
+      });
+      req.body.dish_images = filePaths;
     }
 
-    await Dishes.findByIdAndUpdate(req.params.id, req.body);
-    res.json({ success: true });
+    const dish = await Dishes.findByIdAndUpdate(req.params.id, req.body);
+    if (dish !== null) {
+      res.json({ success: true });
+    } else {
+      res.status(404).send("Dish not found");
+    }
   } catch {
     next(err);
   }
