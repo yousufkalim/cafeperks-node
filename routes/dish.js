@@ -27,7 +27,7 @@ var storage = multer.diskStorage({
 const uploadDishes = multer({ storage: storage });
 
 // routes
-router.post("/register", create);
+router.post("/register", uploadDishes.array("dish_images", 4), create);
 router.get("/", getAll);
 router.get("/pagination/:pageNum", getAllWithPagination);
 router.post("/filter/:pageNum", filter);
@@ -36,7 +36,7 @@ router.post("/filteredDishes", getFilteredDishes);
 router.get("/current", current);
 router.get("/:id", getById);
 router.get("/updateDataInfo/:id", getByIdForUpdate);
-router.put("/:id", update);
+router.put("/:id", uploadDishes.array("dish_images", 4), update);
 router.delete("/:id", _delete);
 router.get("/restaurant/:id", getByResturentId);
 
