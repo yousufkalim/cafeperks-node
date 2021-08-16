@@ -121,7 +121,7 @@ async function create(req, res, next) {
       dish_id.push(element.dish_id.id);
     });
 
-    if (socket) {
+    if (socket.socket) {
       socket.socket.emit("order", {
         ...order._doc,
         for: "restaurant",
@@ -148,7 +148,6 @@ async function create(req, res, next) {
 
     res.json({ status: "200", message: "successfully Add", orderData });
   } catch (err) {
-    console.log(err)
     next(err);
   }
 }
