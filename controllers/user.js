@@ -227,12 +227,8 @@ async function create(req, res, next) {
       throw 'Email "' + req.body.email + '" is already taken';
     }
 
-    if (req.files != undefined && req.files.length != 0) {
-      const filePaths = [];
-      req.files.forEach((element) => {
-        filePaths.push(element.path);
-      });
-      req.body.photo = filePaths;
+    if (req.file) {
+      req.body = { ...req.body, photo: req.file.path };
     }
 
     const user = new User(req.body);
@@ -264,12 +260,8 @@ async function update(req, res, next) {
 
     // hash password if it was entered
 
-    if (req.files != undefined && req.files.length != 0) {
-      const filePaths = [];
-      req.files.forEach((element) => {
-        filePaths.push(element.path);
-      });
-      req.body.photo = filePaths;
+    if (req.file) {
+      req.body = { ...req.body, photo: req.file.path };
     }
 
     if (req.body.password != undefined) {
