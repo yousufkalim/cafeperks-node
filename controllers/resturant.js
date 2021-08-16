@@ -137,6 +137,11 @@ async function _delete(id) {
 async function updateRestaurantById(req, res, next) {
   try {
     let body = { ...req.body };
+
+    if (req.file) {
+      body = { ...body, resturant_image: req.file.path };
+    }
+
     user = await Resturant.findByIdAndUpdate(
       req.params.id,
       { $set: body },
