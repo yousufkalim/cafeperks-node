@@ -227,6 +227,10 @@ async function create(req, res, next) {
       throw 'Email "' + req.body.email + '" is already taken';
     }
 
+    if (req.file) {
+      req.body = { ...req.body, photo: req.file.path };
+    }
+
     const user = new User(req.body);
 
     // hash password
@@ -255,6 +259,11 @@ async function update(req, res, next) {
     // }
 
     // hash password if it was entered
+
+    if (req.file) {
+      req.body = { ...req.body, photo: req.file.path };
+    }
+
     if (req.body.password != undefined) {
       console.log(req.body.password, user.password);
       if (await bcrypt.compare(req.body.password, user.password)) {

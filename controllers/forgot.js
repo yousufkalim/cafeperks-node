@@ -12,57 +12,62 @@ module.exports = {
 };
 
 async function resetPassword(req, res, next) {
-  let params = req.body;
-  if (params.role == "user") {
-    const customer = await user.findOne({ email: params.email });
-    if (customer != null) {
-      if (customer.isSocial)
-        reset = {
-          success: false,
-          message: "This is a social account and does not have a password",
-        };
-      res.json(reset);
+  try {
+    let params = req.body;
+    if (params.role == "user") {
+      const customer = await user.findOne({ email: params.email });
+      if (customer != null) {
+        if (customer.isSocial) {
+          reset = {
+            success: false,
+            message: "This is a social account and does not have a password",
+          };
+          res.json(reset);
+        }
 
-      var randomPassword = Math.random().toString(36).slice(-8);
-      const hashedPassword = await bcrypt.hash(randomPassword, 10);
-      customer.password = hashedPassword;
-      await customer.save();
-      sendEmail(params.email, randomPassword);
-      reset = { success: true, message: "Password Changed" };
-      res.json(reset);
+        var randomPassword = Math.random().toString(36).slice(-8);
+        const hashedPassword = await bcrypt.hash(randomPassword, 10);
+        customer.password = hashedPassword;
+        await customer.save();
+        sendEmail(params.email, randomPassword);
+        reset = { success: true, message: "Password Changed" };
+        res.json(reset);
+      } else {
+        reset = { success: false, message: "Email does not exist" };
+        res.json(reset);
+      }
     } else {
-      reset = { success: false, message: "Email does not exist" };
-      res.json(reset);
+      const rest = await restaurant.findOne({ resturant_name: params.email });
+      if (rest != null) {
+        var randomPassword = Math.random().toString(36).slice(-8);
+        const hashedPassword = await bcrypt.hash(randomPassword, 10);
+        rest.password = hashedPassword;
+        await rest.save();
+        sendEmail(params.email, randomPassword);
+        reset = { success: true, message: "Password Changed" };
+        res.json(reset);
+      } else {
+        reset = { success: false, message: "Email does not exist" };
+        res.json(reset);
+      }
     }
-  } else {
-    const rest = await restaurant.findOne({ resturant_name: params.email });
-    if (rest != null) {
-      var randomPassword = Math.random().toString(36).slice(-8);
-      const hashedPassword = await bcrypt.hash(randomPassword, 10);
-      rest.password = hashedPassword;
-      await rest.save();
-      sendEmail(params.email, randomPassword);
-      reset = { success: true, message: "Password Changed" };
-      res.json(reset);
-    } else {
-      reset = { success: false, message: "Email does not exist" };
-      res.json(reset);
-    }
+  } catch (err) {
+    next(err);
   }
 }
 
-async function sendEmail(email, password, res) {
+async function sendEmail(email, password) {
   var transporter = nodemailer.createTransport({
     service: "gmail",
     auth: {
-      user: "yousaf.falcon321@gmail.com",
-      pass: "yousafFalcon123",
+      user: "cafeperks.falcon@gmail.com",
+      pass: "cafeperks123",
     },
   });
 
   var mailOptions = {
-    from: "yousaf.falcon321@gmail.com",
-    to: "yousaf.butt25@yahoo.com",
+    from: "cafeperks.falcon@gmail.com",
+    to: email,
     subject: "Your New Password Is",
     text: password,
   };

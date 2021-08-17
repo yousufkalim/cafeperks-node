@@ -107,7 +107,7 @@ async function unreadCountUser(req, res, next) {
 
 async function sendMessage(req, res, next) {
   try {
-    const params = req.params.body;
+    const params = req.body;
     const chatObj = await Chat.findById(params.chat_id);
     const message = {
       message: params.message,
@@ -142,7 +142,7 @@ async function sendMessage(req, res, next) {
     // const orderData = await order.save();
     // return orderData;
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }
 
