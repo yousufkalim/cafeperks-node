@@ -2,11 +2,10 @@ const config = require("../config.json");
 const jwt = require("jsonwebtoken");
 const bcrypt = require("bcryptjs");
 const db = require("../helpers/db");
-const Pusher = require("pusher");
 const chatModel = require("../models/chat");
 const fs = require("fs");
+const socket = require("../server");
 const { nextTick } = require("process");
-const { appId, key, secret, cluster } = require("../config.json");
 
 const Tables = db.Tables;
 const Chat = db.Chat;
@@ -21,14 +20,6 @@ module.exports = {
   unAssignTable,
   unAssignAfterInterval,
 };
-
-const pusher = new Pusher({
-  appId,
-  key,
-  secret,
-  cluster,
-  useTLS: true,
-});
 
 async function getAll(req, res, next) {
   try {
@@ -135,9 +126,11 @@ async function unAssignTable(req, res, next) {
     }
     const chat = await Chat.findOne({ user_id: req.body.user_id });
     if (chat != null) await chat.remove();
-    pusher.trigger("my-channel", "table-un-assigned", {
-      message: table,
-    });
+    if (socket.socket) {
+      socket.socket.emit("table-un-assigned", {
+        message: table,
+      });
+    }
     res.json({ data: table });
   } catch (err) {
     next(err);
@@ -161,9 +154,11 @@ async function unAssignAfterInterval(req, res, next) {
 
             const chat = await Chat.findOne({ user_id: req.body.user_id });
             if (chat != null) await chat.remove();
-            pusher.trigger("my-channel", "table-un-assigned", {
-              message: table,
-            });
+            if (socket.socket) {
+              socket.socket.emit("table-un-assigned", {
+                message: table,
+              });
+            }
             res.json({ data: table });
           }, 3600000);
         }
@@ -207,9 +202,11 @@ async function assignTable(req, res, next) {
     await user.save();
     console.log("\n user outside \n" + JSON.stringify(user, null, 2));
     await unAssignAfterInterval(req, res, next);
-    pusher.trigger("my-channel", "table-assigned", {
-      message: user,
-    });
+    if (socket.socket) {
+      socket.socket.emit("table-assigned", {
+        message: user,
+      });
+    }
     //unAssignAfterInterval(id, userParam);
     data = await user
       .populate("resturant_id")

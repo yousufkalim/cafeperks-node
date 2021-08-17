@@ -9,17 +9,8 @@ const Cart = db.Cart;
 const Dish = db.Dish;
 const Order = db.Order;
 const Chat = db.Chat;
-const Pusher = require("pusher");
 const Rating = db.Rating;
 const RatingQueue = db.RatingQueue;
-const { appId, key, secret, cluster } = require("../config.json");
-const pusher = new Pusher({
-  appId,
-  key,
-  secret,
-  cluster,
-  useTLS: true,
-});
 const mongoose = require("mongoose");
 const Stripe = require("stripe");
 const fs = require("fs");

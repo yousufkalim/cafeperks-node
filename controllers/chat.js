@@ -12,17 +12,7 @@ module.exports = {
   update,
   _delete,
 };
-const Pusher = require("pusher");
-const { appId, key, secret, cluster } = require("../config.json");
-const { socket } = require("../server");
-
-const pusher = new Pusher({
-  appId,
-  key,
-  secret,
-  cluster,
-  useTLS: true,
-});
+const socket = require("../server");
 
 async function getAll(req, res, next) {
   try {
@@ -120,12 +110,9 @@ async function sendMessage(req, res, next) {
     message.restaurant_id = chatObj.restaurant_id;
     message.user_id = chatObj.user_id;
 
-    // pusher.trigger(chatObj.id, "chat", message);
-    // pusher.trigger("my-channel", "table-assigned", message);
-
     if (socket.socket) {
-      socket.emit(chatObj.id, message);
-      socket.emit("table-assigned", message);
+      socket.socket.emit(chatObj.id, message);
+      socket.socket.emit("table-assigned", message);
     }
 
     // return chatObj;
