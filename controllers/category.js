@@ -40,8 +40,8 @@ async function disable(req, res, next) {
     const category = await Category.findById(req.params.id);
     if (!category) throw "Category not found";
     category.isActive = !category.isActive;
-    await Category.findByIdAndUpdate(req.params.id, category);
-    res.status(200).json({});
+    const updated = await category.save();
+    res.status(200).json(updated);
   } catch (err) {
     next(err);
   }

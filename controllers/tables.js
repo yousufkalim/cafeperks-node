@@ -68,21 +68,10 @@ async function create(req, res, next) {
 }
 async function update(req, res, next) {
   try {
-    const user = await Tables.findById(req.params.id);
-
-    // // console.log("Working", userParam.qrCode);
-    // var base64Data = userParam.qrCode.replace(/^data:image\/png;base64,/, "");
-
-    // const fileName = `uploads/qrCodes/${Date.now()}-qrCode.png`;
-
-    // const qrCode = fs.writeFile(fileName, base64Data, "base64", function (err) {
-    //   return;
-    // });
-
-    user.qrCode = req.body.qrCode;
-
-    await user.save();
-    res.json({});
+    const updatedQR = await Tables.findByIdAndUpdate(req.params.id, req.body, {
+      new: true,
+    });
+    res.json(updatedQR);
   } catch (err) {
     next(err);
   }

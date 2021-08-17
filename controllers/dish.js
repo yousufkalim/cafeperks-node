@@ -395,7 +395,7 @@ async function update(req, res, next) {
     } else {
       res.status(404).send("Dish not found");
     }
-  } catch {
+  } catch (err) {
     next(err);
   }
 }

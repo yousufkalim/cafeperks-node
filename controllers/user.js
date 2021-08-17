@@ -265,7 +265,6 @@ async function update(req, res, next) {
     }
 
     if (req.body.password != undefined) {
-      console.log(req.body.password, user.password);
       if (await bcrypt.compare(req.body.password, user.password)) {
         req.body.password = req.body.newPassword;
         req.body.password = await bcrypt.hash(req.body.password, 10);
