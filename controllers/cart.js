@@ -151,7 +151,15 @@ async function changeQuantityInCart(req, res, next) {
     const cartInDb = await Cart.findOne({ user_id, dish_id });
     console.log("cart", cartInDb);
 
-    if (!cartInDb) return null;
+    if (!cartInDb) {
+      const Cartdata = null;
+      if (Cartdata === "null")
+        res.json({
+          status: "404",
+          message: "Cart Item Not Found",
+        });
+      else res.json({ status: "200", message: "successfully Add", Cartdata });
+    }
 
     if (changeType === "inc") {
       cartInDb.dish_quantitiy += 1;
@@ -177,8 +185,6 @@ async function changeQuantityInCart(req, res, next) {
         message: "Cart Item Not Found",
       });
     else res.json({ status: "200", message: "successfully Add", Cartdata });
-
-    return cart;
   } catch (err) {
     next(err);
   }
