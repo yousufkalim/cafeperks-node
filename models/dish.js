@@ -16,7 +16,6 @@ const schema = new Schema({
   resturant_id: { type: Schema.Types.ObjectId, ref: "Resturant" },
   createdDate: { type: Date, default: Date.now },
   // special_item: [{ type: Schema.Types.ObjectId, ref: "specialItems" }],
-  rating: { type: Number, required: false },
   ratingCount: { type: Number, required: false, default: 0 },
   category: { type: Schema.Types.ObjectId, ref: "category" },
 });
