@@ -16,6 +16,6 @@ const uploadSlider = multer({ storage: storage });
 
 // routes
 router.get("/", getAll);
-router.put("/", uploadSlider.array("images", 3), update);
+router.post("/", uploadSlider.array("images", 3), update);
 
 module.exports = router;

@@ -11,7 +11,7 @@ module.exports = {
   update,
   _delete,
 };
-async function getAll() {
+async function getAll(req, res, next) {
   try {
     cuisineList = await CousineTypeList.find();
     res.json({ cuisineList });

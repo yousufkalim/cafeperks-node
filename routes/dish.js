@@ -8,7 +8,7 @@ const {
   getById,
   create,
   update,
-  delete: _delete,
+  _delete,
   getByResturentId,
   getByIdForUpdate,
   getFilteredDishes,
