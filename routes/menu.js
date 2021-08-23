@@ -6,7 +6,7 @@ const {
   create,
   update,
   _delete,
-} = require("../controllers/menu.service");
+} = require("../controllers/menu");
 
 const multer = require("multer");
 

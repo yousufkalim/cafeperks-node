@@ -14,6 +14,7 @@ module.exports = {
   authenticate,
   getAll,
   getById,
+  getCurrentById,
   create,
   update,
   _delete,
@@ -165,7 +166,16 @@ async function getAll(req, res, next) {
 
 async function getById(req, res, next) {
   try {
-    user = await User.findById(req.params.id);
+    const user = await User.findById(req.params.id);
+    user ? res.json(user) : res.sendStatus(404);
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function getCurrentById(req, res, next) {
+  try {
+    const user = await User.findById(req.user.sub);
     user ? res.json(user) : res.sendStatus(404);
   } catch (err) {
     next(err);
@@ -380,7 +390,6 @@ async function removeCreditCard(req, res, next) {
       },
       { new: true }
     );
-    if (!userInDb) return null;
     userInDb
       ? res.json({ status: 200, user: userInDb })
       : res.status(400).json({ status: 400, message: "User Not Found" });
