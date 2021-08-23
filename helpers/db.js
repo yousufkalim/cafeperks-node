@@ -14,6 +14,7 @@ const connectionOptions = {
 mongoose
   .connect(
     "mongodb://REDACTED:REDACTED@cluster0.es81r.mongodb.net/cafeperks",
+    // "mongodb://localhost:27017/cafePerks",
     connectionOptions
   )
   .then(() => {

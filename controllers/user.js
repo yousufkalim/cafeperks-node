@@ -55,12 +55,16 @@ async function authenticate(req, res, next) {
         token,
       };
       userData
-        ? res.json({ status: 200, user: userData })
+        ? res.json({
+            status: 200,
+            message: "User Login Successfully",
+            user: userData,
+          })
         : res
             .status(400)
             .json({ status: 400, message: "email or password is incorrect" });
     } else {
-      res.status(400).send("Email or Password is invalid.");
+      res.status(400).send({ message: "Email or Password is invalid." });
     }
   } catch (err) {
     next(err);
@@ -166,7 +170,7 @@ async function getAll(req, res, next) {
 
 async function getById(req, res, next) {
   try {
-    const user = await User.findById(req.params.id);
+    let user = await User.findById(req.params.id);
     user ? res.json(user) : res.sendStatus(404);
   } catch (err) {
     next(err);
@@ -175,7 +179,7 @@ async function getById(req, res, next) {
 
 async function getCurrentById(req, res, next) {
   try {
-    const user = await User.findById(req.user.sub);
+    let user = await User.findById(req.user.sub);
     user ? res.json(user) : res.sendStatus(404);
   } catch (err) {
     next(err);
