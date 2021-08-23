@@ -60,7 +60,9 @@ async function getById(req, res, next) {
 
     const now = new Date();
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    const orderDetail = await Order.find({ resturant_id: id }).populate([
+    const orderDetail = await Order.find({
+      resturant_id: req.params.user_id,
+    }).populate([
       {
         path: "cart_id",
         model: "Cart",
@@ -143,80 +145,84 @@ async function create(req, res, next) {
   }
 }
 async function updateStatus(req, res, next) {
-  // const doc = await Order.findById(id);
-  // console.log(doc);
-  // doc.order_status = userParam.order_status;
-  // const updateStatus = await doc.save();
+  try {
+    // const doc = await Order.findById(id);
+    // console.log(doc);
+    // doc.order_status = userParam.order_status;
+    // const updateStatus = await doc.save();
 
-  // return updateStatus;
+    // return updateStatus;
 
-  const { order_status } = req.body;
+    const { order_status } = req.body;
 
-  // Order status 1 is for acceptance
-  // If order is accepted then a payment is cut from the users card and sent to restaurant
+    // Order status 1 is for acceptance
+    // If order is accepted then a payment is cut from the users card and sent to restaurant
 
-  // Order status 2 is for rejection
+    // Order status 2 is for rejection
 
-  if (order_status === "2" || order_status === "3") {
-    const doc = await Order.findByIdAndUpdate(
-      req.params.id,
-      {
-        $set: { order_status },
-      },
-      { new: true }
-    );
-    if (!doc) {
-      updateStatus = null;
-      updateStatus
-        ? res.json({ status: 200, updateStatus, message: "Success" })
-        : res.status(404).json({ status: 200, message: "User Not Found" });
-    }
-
-    updateStatus = doc;
-    updateStatus
-      ? res.json({ status: 200, updateStatus, message: "Success" })
-      : res.status(404).json({ status: 200, message: "User Not Found" });
-  } else if (order_status === "1") {
-    try {
+    if (order_status === "2" || order_status === "3") {
       const doc = await Order.findByIdAndUpdate(
         req.params.id,
         {
           $set: { order_status },
         },
         { new: true }
-      ).populate("resturant_id user_id");
+      );
       if (!doc) {
-        updateStatus = null;
+        let updateStatus = null;
         updateStatus
           ? res.json({ status: 200, updateStatus, message: "Success" })
           : res.status(404).json({ status: 200, message: "User Not Found" });
       }
 
-      const charge = await stripe.charges.create({
-        amount: doc.total_price * 100,
-        currency: "eur",
-        receipt_email: doc.user_id.email,
-        transfer_data: {
-          destination: doc.resturant_id.bank.stripeID,
-          amount: doc.total_price * 100,
-        },
-        customer: doc.user_id.creditCard.customerId,
-        description: "Amount Paid by Customer",
-      });
-
-      updateStatus = doc;
+      let updateStatus = doc;
       updateStatus
         ? res.json({ status: 200, updateStatus, message: "Success" })
         : res.status(404).json({ status: 200, message: "User Not Found" });
-    } catch (err) {
-      console.log(err);
-    }
+    } else if (order_status === "1") {
+      try {
+        const doc = await Order.findByIdAndUpdate(
+          req.params.id,
+          {
+            $set: { order_status },
+          },
+          { new: true }
+        ).populate("resturant_id user_id");
+        if (!doc) {
+          let updateStatus = null;
+          updateStatus
+            ? res.json({ status: 200, updateStatus, message: "Success" })
+            : res.status(404).json({ status: 200, message: "User Not Found" });
+        }
+
+        const charge = await stripe.charges.create({
+          amount: doc.total_price * 100,
+          currency: "eur",
+          receipt_email: doc.user_id.email,
+          transfer_data: {
+            destination: doc.resturant_id.bank.stripeID,
+            amount: doc.total_price * 100,
+          },
+          customer: doc.user_id.creditCard.customerId,
+          description: "Amount Paid by Customer",
+        });
+
+        let updateStatus = doc;
+        updateStatus
+          ? res.json({ status: 200, updateStatus, message: "Success" })
+          : res.status(404).json({ status: 200, message: "User Not Found" });
+      } catch (err) {
+        console.log(err);
+      }
+    } else throw "Status Code is not correct";
+  } catch (err) {
+    next(err);
   }
 }
 
 async function _delete(req, res, next) {
   try {
-    await User.findByIdAndRemove(req.params.id);
+    await Order.findByIdAndRemove(req.params.id);
     res.json({});
   } catch (err) {
     next(err);

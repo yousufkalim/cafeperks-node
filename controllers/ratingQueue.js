@@ -64,8 +64,12 @@ async function create(req, res, next) {
   }
 }
 async function update(req, res, next) {
-  const rating = await Rating.findById(req.params.id);
-  res.json({});
+  try {
+    const rating = await RatingQueue.findById(req.params.id);
+    res.json({});
+  } catch (err) {
+    next(err);
+  }
 }
 
 async function _delete(req, res, next) {

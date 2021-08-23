@@ -4,6 +4,7 @@ const {
   authenticate,
   getAll,
   getById,
+  getCurrentById,
   create,
   update,
   _delete,
@@ -33,7 +34,7 @@ router.post("/register", uploadUsers.single("photo"), create);
 router.post("/register_social", createSocial);
 
 router.get("/", getAll);
-router.get("/current", getCurrent);
+router.get("/current", getCurrentById);
 router.get("/:id", getById);
 router.put("/:id", uploadUsers.single("photo"), update);
 router.put("/updateuserbyadmin/:id", updateUserByadminSide);
@@ -136,12 +137,12 @@ module.exports = router;
 //     .catch((err) => next(err));
 // }
 
-function getCurrent(req, res, next) {
-  userService
-    .getById(req.user.sub)
-    .then((user) => (user ? res.json(user) : res.sendStatus(404)))
-    .catch((err) => next(err));
-}
+// function getCurrent(req, res, next) {
+//   userService
+//     .getById(req.user.sub)
+//     .then((user) => (user ? res.json(user) : res.sendStatus(404)))
+//     .catch((err) => next(err));
+// }
 
 // function getById(req, res, next) {
 //   userService
