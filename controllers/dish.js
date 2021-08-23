@@ -375,6 +375,8 @@ async function create(req, res, next) {
 
     res.json({ status: "200", message: "successfully Add", Dishdata });
   } catch (err) {
+    res.json({ status: "400", message: err.message });
+
     next(err);
   }
 }
