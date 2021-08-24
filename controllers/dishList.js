@@ -16,7 +16,7 @@ async function getAll(req, res, next) {
     const orders = await DishList.find();
     res.json(orders);
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }
 
@@ -37,7 +37,7 @@ async function create(req, res, next) {
       dishList: orderData,
     });
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }
 async function update(req, res, next) {
@@ -46,18 +46,18 @@ async function update(req, res, next) {
     if (doc.activeApproved != req.activeApproved) {
       Object.assign(doc, req.body);
       const updateStatus = await doc.save();
-      res.json({});
+      res.json({ updateStatus });
     }
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }
 
 async function _delete(req, res, next) {
   try {
     await DishList.findByIdAndRemove(req.params.id);
-    res.json({});
+    res.json({ message: "dish list deleted" });
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }

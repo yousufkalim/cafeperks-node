@@ -23,6 +23,6 @@ async function getAll(req, res, next) {
     };
     res.json({ status: 200, response });
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }

@@ -17,7 +17,7 @@ async function getAll(req, res, next) {
     users = await Menu.find();
     res.json(users);
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }
 
@@ -26,7 +26,7 @@ async function getById(req, res, next) {
     user = await Menu.findById(req.params.id);
     user ? res.json(user) : res.sendStatus(404);
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }
 
@@ -48,7 +48,7 @@ async function create(req, res, next) {
       resturantData,
     });
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }
 
@@ -69,7 +69,7 @@ async function update(req, res, next) {
     await menu.save();
     res.json({});
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }
 
@@ -78,6 +78,6 @@ async function _delete(req, res, next) {
     await Menu.findByIdAndRemove(req.params.id);
     res.json({});
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }

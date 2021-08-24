@@ -20,8 +20,6 @@ module.exports = {
   update,
   _delete,
   updateRestaurantById,
-  addBankOfRestaurant,
-  editBankOfRestaurant,
   curret,
 };
 
@@ -52,7 +50,7 @@ async function authenticate(req, res, next) {
             .json({ message: "Username or password is incorrect" });
     }
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }
 
@@ -61,7 +59,7 @@ async function getAll(req, res, next) {
     users = await Resturant.find().exec();
     res.json(users);
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }
 
@@ -70,7 +68,7 @@ async function curret(req, res, next) {
     user = await Resturant.findById(req.user.sub);
     user ? res.json(user) : res.sendStatus(404);
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }
 async function getById(req, res, next) {
@@ -78,7 +76,7 @@ async function getById(req, res, next) {
     user = await Resturant.findById(req.params.id);
     user ? res.json(user) : res.sendStatus(404);
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }
 
@@ -109,6 +107,10 @@ async function update(req, res, next) {
     // validate
     if (!user) throw "User not found";
 
+    if (req.file) {
+      req.body = { ...req.body, resturant_image: req.file.path };
+    }
+
     if (req.body.password != undefined) {
       if (await bcrypt.compare(req.body.password, user.password)) {
         req.body.password = await bcrypt.hash(req.body.newPassword, 10);
@@ -116,27 +118,26 @@ async function update(req, res, next) {
         restaurant = await Resturant.findByIdAndUpdate(req.params.id, req.body);
         res.json(restaurant);
       } else {
-        restaurant = await Resturant.findByIdAndUpdate(req.params.id, req.body);
-        res.json(restaurant);
+        res.json({ message: "Incorrect old password" });
         // return { message: "Incorrect original password" };
       }
     } else {
-      await Resturant.findByIdAndUpdate(req.params.id, req.body);
+      delete userParam.body.password;
+      delete userParam.body.newPassword;
+      restaurant = await Resturant.findByIdAndUpdate(req.params.id, req.body);
+      res.json({ restaurant });
     }
-
-    restaurant = await Resturant.findByIdAndUpdate(req.params.id, req.body);
-    res.json(restaurant);
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }
 
 async function _delete(id) {
   try {
     await Resturant.findByIdAndRemove(req.params.id);
-    res.json({});
+    res.json({ message: "restaurant deleted" });
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }
 
@@ -157,204 +158,7 @@ async function updateRestaurantById(req, res, next) {
       ? res.json(user)
       : res.status(400).json({ message: "No restaurant Found" });
   } catch (err) {
-    next(err);
-  }
-}
-
-async function addBankOfRestaurant(req, res, next) {
-  try {
-    const phone = req.body.phone;
-    const DOB = new Date(req.body.dob);
-
-    const newDOB = {
-      day: parseInt(moment(DOB).format("DD")),
-      month: parseInt(moment(DOB).format("MM")),
-      year: parseInt(moment(DOB).format("YYYY")),
-    };
-
-    const bankName = req.body.bankName;
-    const iban = req.body.iban;
-
-    let front =
-      req.files["front"] !== undefined ? req.files["front"][0].path : "";
-    front !== "" && (front = front.replace(/\\/g, "/"));
-
-    let back = req.files["back"] !== undefined ? req.files["back"][0].path : "";
-    back !== "" && (back = back.replace(/\\/g, "/"));
-
-    const restaurant = await Resturant.findById(req.params.id).exec();
-    if (!restaurant) {
-      const err = new Error("User Not Found");
-      err.status = 404;
-      throw err;
-    }
-
-    var fp = fs.readFileSync(front);
-    var bk = fs.readFileSync(back);
-
-    var fileFront = await stripe.files.create({
-      purpose: "additional_verification",
-      file: {
-        data: fp,
-        name: req.files["front"][0].filename,
-        type: "application/octet-stream",
-      },
-    });
-    var fileBack = await stripe.files.create({
-      purpose: "additional_verification",
-      file: {
-        data: bk,
-        name: req.files["back"][0].filename,
-        type: "application/octet-stream",
-      },
-    });
-
-    const token = await stripe.tokens.create({
-      account: {
-        tos_shown_and_accepted: true,
-        business_type: "individual",
-        individual: {
-          email: restaurant.email,
-          first_name: restaurant.resturant_name,
-          last_name: restaurant.resturant_name,
-          phone: phone,
-          dob: newDOB,
-
-          address: {
-            line1: restaurant.resturant_address,
-            postal_code: 75000,
-            city: "Paris",
-            country: "FR",
-          },
-
-          verification: {
-            additional_document: {
-              back: fileBack.id,
-              details: "Use document for front and back",
-              front: fileFront.id,
-            },
-          },
-        },
-      },
-    });
-
-    const account = await stripe.account.create({
-      type: "custom",
-      country: "FR",
-      account_token: token.id,
-      email: restaurant.email,
-      business_profile: {
-        name: restaurant.resturant_name,
-        mcc: "5812",
-        url: "http://google.com",
-      },
-      capabilities: {
-        card_payments: { requested: true },
-        transfers: { requested: true },
-      },
-      external_account: {
-        object: "bank_account",
-        account_number: iban,
-        //test account_number: "FR1420041010050500013M02606",
-        bank_name: bankName,
-        country: "FR",
-        currency: "eur",
-      },
-    });
-
-    restaurant.bank.phone = phone;
-    restaurant.bank.DOB = DOB;
-    restaurant.bank.bankName = bankName;
-    restaurant.bank.iban = iban;
-    restaurant.bank.stripeID = account.id;
-    restaurant.bank.front = front;
-    restaurant.bank.back = back;
-
-    const restaurantSaved = await restaurant.save();
-
-    restaurantResponse = {
-      message: "Created Successfully",
-      restaurant: restaurantSaved,
-    };
-    restaurantResponse
-      ? res.json({ restaurant: restaurantResponse })
-      : res.status(400).json({ message: "Operation Failed" });
-  } catch (err) {
-    next(err);
-  }
-}
-
-// Edit bank of restaurant
-async function editBankOfRestaurant(req, res, next) {
-  try {
-    const phone = req.body.phone;
-    const DOB = new Date(req.body.dob);
-
-    const newDOB = {
-      day: parseInt(moment(DOB).format("DD")),
-      month: parseInt(moment(DOB).format("MM")),
-      year: parseInt(moment(DOB).format("YYYY")),
-    };
-
-    const bankName = req.body.bankName;
-    const iban = req.body.iban;
-
-    let front =
-      req.files["front"] !== undefined ? req.files["front"][0].path : "";
-    front !== "" && (front = front.replace(/\\/g, "/"));
-
-    let back = req.files["back"] !== undefined ? req.files["back"][0].path : "";
-    back !== "" && (back = back.replace(/\\/g, "/"));
-
-    const restaurant = await Resturant.findById(req.params.id).exec();
-    if (!restaurant) {
-      const err = new Error("User Not Found");
-      err.status = 404;
-      throw err;
-    }
-
-    const stripeid = restaurant.bank.stripeID;
-
-    const token = await stripe.tokens.create({
-      account: {
-        individual: {
-          first_name: restaurant.resturant_name,
-          last_name: restaurant.resturant_name,
-        },
-      },
-    });
-
-    await stripe.account.update(stripeid, {
-      account_token: token.id,
-      external_account: {
-        object: "bank_account",
-        account_number: iban,
-        //test account_number: "FR1420041010050500013M02606",
-        bank_name: bankName,
-        country: "FR",
-        currency: "eur",
-      },
-    });
-
-    restaurant.bank.phone = phone;
-    restaurant.bank.DOB = DOB;
-    restaurant.bank.bankName = bankName;
-    restaurant.bank.iban = iban;
-    front !== "" && (restaurant.bank.front = front);
-    back !== "" && (restaurant.bank.back = back);
-
-    const restaurantSaved = await restaurant.save();
-
-    restaurantSaved
-      ? res.json({
-          restaurant: {
-            message: "Updated Successfully",
-            restaurant: restaurantSaved,
-          },
-        })
-      : res.status(400).json({ message: "Operation Failed" });
-  } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }
 
@@ -548,7 +352,7 @@ async function editBankOfRestaurant(req, res, next) {
 //                   const deleted = await stripe.accounts.del(account.id);
 //                   // console.log("deleted: ", deleted);
 //                   // throw "Something Failed";
-//                   next(err);
+//                   res.status(500).json(err);;
 //                 } else {
 //                   delete result["password"];
 //                   res.json({
@@ -565,6 +369,6 @@ async function editBankOfRestaurant(req, res, next) {
 //           });
 //       });
 //   } catch (err) {
-//     next(err);
+//     res.status(500).json(err);;
 //   }
 // }

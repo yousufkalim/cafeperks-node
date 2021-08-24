@@ -2,7 +2,7 @@ const mongoose = require("mongoose");
 const Schema = mongoose.Schema;
 
 const schema = new Schema({
-  table_number: { type: Number },
+  table_number: { type: String },
   table_url: { type: String, required: true },
   resturant_id: { type: Schema.Types.ObjectId, ref: "Resturant" },
   users_id: [{ type: Schema.Types.ObjectId, ref: "User", required: false }],

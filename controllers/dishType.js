@@ -16,7 +16,7 @@ async function getAll(req, res, next) {
     users = await DishType.find();
     res.json({ status: 200, users });
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }
 async function getById(req, res, next) {
@@ -24,7 +24,7 @@ async function getById(req, res, next) {
     const dishList = await DishType.findById(req.params.id);
     dishList ? res.json(dishList) : res.sendStatus(404);
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }
 
@@ -40,7 +40,7 @@ async function create(req, res, next) {
       dishList: orderData,
     });
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }
 async function update(req, res, next) {
@@ -50,17 +50,17 @@ async function update(req, res, next) {
     console.log("id", doc, req.body);
     Object.assign(doc, req.body);
     const updateStatus = await doc.save();
-    res.json({});
+    res.json({ updateStatus });
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }
 
 async function _delete(req, res, next) {
   try {
     await DishType.findByIdAndRemove(req.params.id);
-    res.json({});
+    res.json({ message: "dish type deleted" });
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }

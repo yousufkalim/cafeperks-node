@@ -16,7 +16,7 @@ async function getAll(req, res, next) {
     cuisineList = await CousineTypeList.find();
     res.json({ cuisineList });
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }
 
@@ -25,7 +25,7 @@ async function getById(req, res, next) {
     const cuisineList = await CousineTypeList.findById(req.params.id);
     cuisineList ? res.json(cuisineList) : res.sendStatus(404);
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }
 
@@ -38,7 +38,7 @@ async function create(req, res, next) {
     const cuisineList = await order.save();
     res.json({ status: "200", message: "Added successfully", cuisineList });
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }
 async function update(req, res, next) {
@@ -50,15 +50,15 @@ async function update(req, res, next) {
     const updateStatus = await doc.save();
     res.json({ status: 204 });
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }
 
 async function _delete(req, res, next) {
   try {
     await CousineTypeList.findByIdAndRemove(req.params.id);
-    res.json({});
+    res.json({ message: "Cusine type deleted" });
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }

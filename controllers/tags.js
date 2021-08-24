@@ -12,6 +12,6 @@ async function getAll(req, res, next) {
     users = await Tags.find();
     res.json({ status: 200, users });
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }

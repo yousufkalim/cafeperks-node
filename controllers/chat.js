@@ -19,7 +19,7 @@ async function getAll(req, res, next) {
     const message = await Chat.find();
     res.json(message);
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }
 
@@ -37,7 +37,7 @@ async function getById(req, res, next) {
     const data = await message.save();
     message ? res.json(message) : res.sendStatus(404);
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }
 
@@ -56,7 +56,7 @@ async function markAsRead(req, res, next) {
     const data = await message.save();
     message ? res.json(message) : res.sendStatus(404);
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }
 
@@ -71,9 +71,9 @@ async function unreadCount(req, res, next) {
         }
       }
     }
-    message ? res.json(message) : res.sendStatus(404);
+    res.json(message);
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }
 
@@ -88,10 +88,9 @@ async function unreadCountUser(req, res, next) {
         }
       }
     }
-    console.log(message);
-    message ? res.json(message) : res.sendStatus(404);
+    res.json(message);
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }
 
@@ -141,23 +140,23 @@ async function create(req, res, next) {
     const message = await order.save();
     res.json({ status: "200", message: "Added successfully", message });
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }
 async function update(req, res, next) {
   try {
     const doc = await Chat.findById(req.params.id);
-    res.json({});
+    res.json(doc);
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }
 
 async function _delete(req, res, next) {
   try {
     await Chat.findByIdAndRemove(req.params.id);
-    res.json({});
+    res.json({ message: "Chat deleted" });
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }

@@ -15,7 +15,7 @@ module.exports = {
   getById,
   create,
   update,
-  delete: _delete,
+  _delete,
   assignTable,
   unAssignTable,
   unAssignAfterInterval,
@@ -51,6 +51,9 @@ async function create(req, res, next) {
     }).where({ table_number: params.table_number });
 
     if (tableData === null || tableData.length === 0) {
+      if (req.file) {
+        req.body = { ...req.body, qrCode: req.file.path };
+      }
       const table = new Tables(req.body);
 
       // save user
@@ -68,6 +71,9 @@ async function create(req, res, next) {
 }
 async function update(req, res, next) {
   try {
+    if (req.file) {
+      req.body = { ...req.body, qrCode: req.file.path };
+    }
     const updatedQR = await Tables.findByIdAndUpdate(req.params.id, req.body, {
       new: true,
     });
@@ -153,7 +159,7 @@ async function unAssignAfterInterval(req, res, next) {
         }
       });
       //    user.users_id.push(userParam.user_id); // only then assign table
-    }
+    } else throw "Table not found";
   } catch (err) {
     next(err);
   }
@@ -212,7 +218,7 @@ async function assignTable(req, res, next) {
 async function _delete(req, res, next) {
   try {
     await Tables.findByIdAndRemove(req.params.id);
-    res.json({});
+    res.json({ message: "tables deleted" });
   } catch (err) {
     next(err);
   }

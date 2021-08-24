@@ -12,7 +12,7 @@ async function getAll(req, res, next) {
     const slider = await Slider.find();
     res.status(200).json(slider);
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }
 
@@ -33,6 +33,6 @@ async function update(req, res, next) {
     await slider.save();
     res.status(200).json(slider);
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }

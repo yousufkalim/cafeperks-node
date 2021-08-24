@@ -8,8 +8,6 @@ const {
   update,
   _delete,
   updateRestaurantById,
-  addBankOfRestaurant,
-  editBankOfRestaurant,
   curret,
 } = require("../controllers/resturant");
 
@@ -41,27 +39,11 @@ router.post("/authenticate", authenticate);
 router.get("/", getAll);
 router.get("/current", curret);
 router.get("/:id", getById);
-router.post("/:id", update);
+router.post("/:id", uploadRestaurant.single("resturant_image"), update);
 router.put(
   "/updatebyadmin/:id",
   uploadRestaurant.single("resturant_image"),
   updateRestaurantById
-);
-router.put(
-  "/add-bank/:id",
-  uploadRestaurant.fields([
-    { name: "front", maxCount: 1 },
-    { name: "back", maxCount: 1 },
-  ]),
-  addBankOfRestaurant
-);
-router.put(
-  "/edit-bank/:id",
-  uploadRestaurant.fields([
-    { name: "front", maxCount: 1 },
-    { name: "back", maxCount: 1 },
-  ]),
-  editBankOfRestaurant
 );
 router.delete("/:id", _delete);
 module.exports = router;

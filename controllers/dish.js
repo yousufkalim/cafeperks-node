@@ -49,7 +49,7 @@ async function getAll(req, res, next) {
     const filteredDishes = dishes.filter((item) => item.resturant_id !== null);
     res.json({ status: 200, dishes: filteredDishes });
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }
 
@@ -181,7 +181,7 @@ async function filter(req, res, next) {
     );
     return response;
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }
 
@@ -297,7 +297,7 @@ async function getAllWithPagination(req, res, next) {
     //   .exec();
     return response;
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }
 
@@ -312,7 +312,7 @@ async function getById(req, res, next) {
       .exec();
     user ? res.json(user) : res.sendStatus(404);
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }
 
@@ -327,7 +327,7 @@ async function current(req, res, next) {
       .exec();
     user ? res.json(user) : res.sendStatus(404);
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }
 
@@ -343,7 +343,7 @@ async function getByIdForUpdate(req, res, next) {
     console.log(JSON.stringify(user, null, 2));
     user ? res.json(user) : res.sendStatus(404);
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }
 
@@ -396,16 +396,16 @@ async function update(req, res, next) {
       res.status(404).send("Dish not found");
     }
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }
 
 async function _delete(req, res, next) {
   try {
     await Dishes.findByIdAndRemove(req.params.id);
-    res.json({});
+    res.json({ message: "dish deleted" });
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }
 
@@ -416,7 +416,7 @@ async function getByResturentId(req, res, next) {
       .exec();
     res.json({ status: 200, users: data });
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }
 
@@ -509,6 +509,6 @@ async function getFilteredDishes(req, res, next) {
       Dishdata: filteredDishes,
     });
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }
