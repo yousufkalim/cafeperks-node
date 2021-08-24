@@ -27,7 +27,7 @@ async function getAll(req, res, next) {
       .exec();
     res.json({ status: 200, users });
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }
 
@@ -38,7 +38,7 @@ async function getById(req, res, next) {
     );
     userCart ? res.json({ status: 200, userCart }) : res.sendStatus(404);
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }
 
@@ -47,7 +47,7 @@ async function removeAll(req, res, next) {
     await Cart.deleteMany({ user_id: ObjectId(req.body.userId) });
     res.json({ status: 200, message: "cart cleared" });
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }
 
@@ -117,7 +117,7 @@ async function create(req, res, next) {
     // const Cartdata = await cart.save();
     //  console.log(Cartdata)
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }
 async function updateQuntity(req, res, next) {
@@ -128,7 +128,7 @@ async function updateQuntity(req, res, next) {
     const updatedQuantitiy = await doc.save();
     res.json({ status: 200, updatedQuantitiy });
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }
 
@@ -138,7 +138,7 @@ async function _delete(req, res, next) {
     if (cartItem === null) res.json({ status: 404 });
     else res.json({ status: 200 });
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }
 
@@ -186,6 +186,6 @@ async function changeQuantityInCart(req, res, next) {
       });
     else res.json({ status: "200", message: "successfully Add", Cartdata });
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }

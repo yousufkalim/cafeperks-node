@@ -15,7 +15,7 @@ async function getAll(req, res, next) {
     const message = await RatingQueue.find();
     res.json(message);
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }
 
@@ -34,7 +34,7 @@ async function getById(req, res, next) {
     // const data = await chat.save();
     message ? res.json(message) : res.sendStatus(404);
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }
 
@@ -60,23 +60,23 @@ async function create(req, res, next) {
     // await dish.save();
     res.json({ message: dish });
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }
 async function update(req, res, next) {
   try {
     const rating = await RatingQueue.findById(req.params.id);
-    res.json({});
+    res.json({ rating });
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }
 
 async function _delete(req, res, next) {
   try {
     await RatingQueue.deleteMany().where({ user_id: req.params.id });
-    res.json({});
+    res.json({ message: "rating queue deleted" });
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }

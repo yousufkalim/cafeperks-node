@@ -67,7 +67,7 @@ async function authenticate(req, res, next) {
       res.status(400).send({ message: "Email or Password is invalid." });
     }
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }
 
@@ -112,7 +112,7 @@ async function authenticateSocial(req, res, next) {
             .json({ status: 400, message: "email or password is incorrect" });
     }
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }
 
@@ -164,7 +164,7 @@ async function getAll(req, res, next) {
     users = await User.find();
     res.json({ status: 200, users });
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }
 
@@ -173,7 +173,7 @@ async function getById(req, res, next) {
     let user = await User.findById(req.params.id);
     user ? res.json(user) : res.sendStatus(404);
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }
 
@@ -182,7 +182,7 @@ async function getCurrentById(req, res, next) {
     let user = await User.findById(req.user.sub);
     user ? res.json(user) : res.sendStatus(404);
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }
 
@@ -229,7 +229,7 @@ async function createSocial(req, res, next) {
           .status(400)
           .json({ status: 400, message: "email or password is incorrect" });
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }
 
@@ -257,7 +257,7 @@ async function create(req, res, next) {
     await user.save();
     return res.json({ status: 200, message: "successfully register" });
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }
 
@@ -288,28 +288,27 @@ async function update(req, res, next) {
         userData = await user.save();
         res.json({ user: userData });
       } else {
-        Object.assign(user, req.body);
-        userData = await user.save();
-        res.json({ user: userData });
+        res.json({ message: "Incorrect old password" });
       }
     } else {
       // copy userParam properties to user
+      delete userParam.body.password;
+      delete userParam.body.newPassword;
       Object.assign(user, req.body);
-
       userData = await user.save();
       res.json({ user: userData });
     }
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }
 
 async function _delete(req, res, next) {
   try {
     await User.findByIdAndRemove(req.params.id);
-    res.json({});
+    res.json({ message: "user deleted" });
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }
 
@@ -324,7 +323,7 @@ async function updateUserByadminSide(req, res, next) {
           .status(400)
           .json({ status: 400, message: "email or password is incorrect" });
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }
 
@@ -372,7 +371,7 @@ async function addCreditCard(req, res, next) {
 
     res.json({ status: 200, user });
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }
 
@@ -398,6 +397,6 @@ async function removeCreditCard(req, res, next) {
       ? res.json({ status: 200, user: userInDb })
       : res.status(400).json({ status: 400, message: "User Not Found" });
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }

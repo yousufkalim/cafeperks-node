@@ -6,24 +6,34 @@ const {
   getById,
   create,
   update,
-  delete: _delete,
+  _delete,
   assignTable,
   unAssignTable,
   unAssignAfterInterval,
 } = require("../controllers/tables");
 const multer = require("multer");
 
+var storage = multer.diskStorage({
+  destination: function (req, file, cb) {
+    cb(null, "uploads/qrCode");
+  },
+  filename: function (req, file, cb) {
+    cb(null, Date.now() + "-" + file.originalname);
+  },
+});
+const qrCodeUpload = multer({ storage: storage });
+
 // routes
 
-router.post("/register", create);
+router.post("/register", qrCodeUpload.single("qrCode"), create);
 router.get("/restaurant/:id", getByResturentId);
 router.get("/", getAll);
 router.get("/:id", getById);
-router.put("/:id", update);
+router.put("/:id", qrCodeUpload.single("qrCode"), update);
 router.put("/assign_table/:id", assignTable);
-router.put("/un_assign_table/:id", unAssignTable),
-  router.put("/auto_un_assign_table/:id", unAssignAfterInterval),
-  router.delete("/:id", _delete);
+router.put("/un_assign_table/:id", unAssignTable);
+router.put("/auto_un_assign_table/:id", unAssignAfterInterval);
+router.delete("/:id", _delete);
 module.exports = router;
 
 // function register(req, res, next) {

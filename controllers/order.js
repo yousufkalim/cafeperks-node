@@ -32,7 +32,7 @@ async function getAll(req, res, next) {
     users = await Order.find().populate("resturant_id user_id");
     res.json({ status: 200, users });
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }
 
@@ -44,7 +44,7 @@ async function getPastOrderByUserId(req, res, next) {
 
     orderDetail ? res.json({ status: 200, orderDetail }) : res.sendStatus(404);
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }
 
@@ -76,7 +76,7 @@ async function getById(req, res, next) {
 
     orderDetail ? res.json({ status: 200, orderDetail }) : res.sendStatus(404);
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }
 
@@ -96,7 +96,7 @@ async function getPastOrderById(req, res, next) {
     ]);
     orderDetail ? res.json({ status: 200, orderDetail }) : res.sendStatus(404);
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }
 
@@ -141,7 +141,7 @@ async function create(req, res, next) {
 
     res.json({ status: "200", message: "successfully Add", orderData });
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }
 async function updateStatus(req, res, next) {
@@ -216,15 +216,15 @@ async function updateStatus(req, res, next) {
       }
     } else throw "Status Code is not correct";
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }
 
 async function _delete(req, res, next) {
   try {
     await Order.findByIdAndRemove(req.params.id);
-    res.json({});
+    res.json({ message: "order deleted" });
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }

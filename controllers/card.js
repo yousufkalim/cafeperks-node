@@ -16,7 +16,7 @@ async function getAll(req, res, next) {
     const cuisineList = await Card.find();
     res.status(200).json({ cuisineList });
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }
 
@@ -25,7 +25,7 @@ async function getById(req, res, next) {
     const card = await Card.findOne().where({ user_id: req.params.id });
     card ? res.json(card) : res.sendStatus(404);
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }
 
@@ -46,7 +46,7 @@ async function create(req, res, next) {
     }
   } catch (err) {
     console.log(err.message);
-    next(err);
+    res.status(500).json(err);
   }
 }
 async function update(req, res, next) {
@@ -57,15 +57,15 @@ async function update(req, res, next) {
     const updateStatus = await doc.save();
     res.json({ status: 204 });
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }
 
 async function _delete(req, res, next) {
   try {
     await Card.findByIdAndRemove(req.params.id);
-    res.json({});
+    res.json({ message: "Card deleted" });
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }

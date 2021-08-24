@@ -15,7 +15,7 @@ async function getAll(req, res, next) {
     const category = await Category.find();
     res.status(200).json(category);
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }
 
@@ -30,7 +30,7 @@ async function create(req, res, next) {
       }
     });
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }
 
@@ -43,7 +43,7 @@ async function disable(req, res, next) {
     const updated = await category.save();
     res.status(200).json(updated);
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }
 
@@ -62,8 +62,8 @@ async function _delete(req, res, next) {
     // delete
     await Category.findByIdAndDelete(req.params.id);
 
-    res.status(200).json({});
+    res.status(200).json({ mesasge: "category deleted" });
   } catch (err) {
-    next(err);
+    res.status(500).json(err);
   }
 }
