@@ -110,7 +110,7 @@ async function sendMessage(req, res, next) {
     message.user_id = chatObj.user_id;
 
     if (socket.socket) {
-      socket.socket.emit(chatObj.id, message);
+      socket.socket.emit(params.chat_id, message);
       socket.socket.emit("table-assigned", message);
     }
 
