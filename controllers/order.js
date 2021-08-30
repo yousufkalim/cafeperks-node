@@ -10,6 +10,7 @@ const Dish = db.Dish;
 const Order = db.Order;
 const Chat = db.Chat;
 const Rating = db.Rating;
+const User = db.User;
 const RatingQueue = db.RatingQueue;
 const mongoose = require("mongoose");
 const Stripe = require("stripe");
@@ -107,6 +108,9 @@ async function create(req, res, next) {
     // save user
 
     const user_id = userParams.user_id;
+
+    const user = await User.findById(user_id);
+
     const restaurant_id = userParams.resturant_id;
     const cartItems = [...userParams.cart_items];
     const dish_id = [];
@@ -117,6 +121,7 @@ async function create(req, res, next) {
     if (socket.socket) {
       socket.socket.emit("order", {
         ...order._doc,
+        user: user,
         for: "restaurant",
       });
     } else {
