@@ -14,7 +14,7 @@ module.exports = {
 async function getAll(req, res, next) {
   try {
     const orders = await DishList.find();
-    res.json(orders);
+    res.json(orders.reverse());
   } catch (err) {
     res.status(500).json(err);
   }

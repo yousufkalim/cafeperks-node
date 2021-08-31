@@ -27,7 +27,7 @@ async function getAll(req, res, next) {
       .populate("resturant_id")
       .populate("users_id")
       .exec();
-    res.json({ status: 200, tableData: data });
+    res.json({ status: 200, tableData: data.reverse() });
   } catch (err) {
     next(err);
   }

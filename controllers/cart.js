@@ -70,9 +70,9 @@ async function create(req, res, next) {
         isResturantIdDifferent = true;
       }
     });
-    if (isResturantIdDifferent) {
-      return null;
-    }
+    // if (isResturantIdDifferent) {
+    //   return res.status(400).send("Restaurants are not same.")
+    // }
     if (isFound) {
       // carts[cartIndex].dish_quantitiy = carts[cartIndex].dish_quantitiy + 1;
       carts[cartIndex].dish_quantitiy =
