@@ -21,6 +21,7 @@ module.exports = {
   getByIdForUpdate,
   getFilteredDishes,
   current,
+  toggle,
 };
 
 async function authenticate({ username, password }) {
@@ -415,6 +416,19 @@ async function getByResturentId(req, res, next) {
       .populate("resturant_id")
       .exec();
     res.json({ status: 200, users: data });
+  } catch (err) {
+    res.status(500).json(err);
+  }
+}
+
+// enable/disable dish API
+async function toggle(req, res, next) {
+  try {
+    const dish = await Dishes.findById(req.params.id);
+    if (!dish) throw "Dish not found";
+    dish.isActive = !dish.isActive;
+    const updatedDish = await dish.save();
+    res.status(200).json(updatedDish);
   } catch (err) {
     res.status(500).json(err);
   }

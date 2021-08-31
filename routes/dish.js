@@ -13,6 +13,7 @@ const {
   getByIdForUpdate,
   getFilteredDishes,
   current,
+  toggle,
 } = require("../controllers/dish");
 const multer = require("multer");
 
@@ -39,6 +40,7 @@ router.get("/updateDataInfo/:id", getByIdForUpdate);
 router.put("/:id", uploadDishes.array("dish_images", 4), update);
 router.delete("/:id", _delete);
 router.get("/restaurant/:id", getByResturentId);
+router.put("/toggle/:id", toggle); //route to enable/disable
 
 module.exports = router;
 

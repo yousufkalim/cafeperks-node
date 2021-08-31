@@ -18,6 +18,7 @@ const schema = new Schema({
   // special_item: [{ type: Schema.Types.ObjectId, ref: "specialItems" }],
   ratingCount: { type: Number, required: false, default: 0 },
   category: { type: Schema.Types.ObjectId, ref: "category" },
+  isActive: { type: Boolean, default: true }, // enabling/disabling dish
 });
 schema.plugin(mongoosePaginate);
 schema.set("toJSON", {
