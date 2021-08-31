@@ -7,6 +7,7 @@ const schema = new Schema({
   password: { type: String, required: true },
   firstName: { type: String, required: true },
   lastName: { type: String, required: true },
+  address: { type: String, required: true }, // adding user address
   createdDate: { type: Date, default: Date.now },
   // role for managing login system for admin and simple user.
   role: { type: String, default: "user" },
