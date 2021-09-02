@@ -62,17 +62,8 @@ async function getById(req, res, next) {
     const now = new Date();
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const orderDetail = await Order.find({
-      resturant_id: req.params.user_id,
-    }).populate([
-      {
-        path: "cart_id",
-        model: "Cart",
-        populate: {
-          path: "dish_id",
-          model: "Dish",
-        },
-      },
-    ]);
+      resturant_id: req.params.user_id
+    }).populate("user_id")
     // .where({ $or: [{ order_status: 0 }, { createdDate: { $gte: today } }] });
 
     orderDetail ? res.json({ status: 200, orderDetail }) : res.sendStatus(404);
@@ -85,16 +76,8 @@ async function getPastOrderById(req, res, next) {
   try {
     const orderDetail = await Order.find({
       resturant_id: req.params.user_id,
-    }).populate([
-      {
-        path: "cart_id",
-        model: "Cart",
-        populate: {
-          path: "dish_id",
-          model: "Dish",
-        },
-      },
-    ]);
+    }).populate("user_id")
+    
     orderDetail ? res.json({ status: 200, orderDetail }) : res.sendStatus(404);
   } catch (err) {
     res.status(500).json(err);
@@ -119,7 +102,7 @@ async function create(req, res, next) {
     });
 
     if (socket.socket) {
-      socket.socket.emit("order", {
+      socket.io.emit("order", {
         ...order._doc,
         user: user,
         for: "restaurant",

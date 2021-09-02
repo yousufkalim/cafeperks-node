@@ -67,6 +67,12 @@ io.on("connection", (socket) => {
   var useris = socket.handshake.query.userConnectionId;
   socket.join(useris);
 
+  /*
+  ======================
+    Do not touch this
+  ======================
+  */
+
   socket.on("sendMessage", async (payload) => {
     const params = payload;
     const chatObj = await Chat.findById(params.chat_id);
@@ -84,7 +90,7 @@ io.on("connection", (socket) => {
     console.log("Send Message ---> ", payload)
 
     io.emit(params.chat_id, message)
-    io.emit("table-assigned", {message: "hello"});
+    io.emit("table-assigned", message);
   })
 
   exports.socket = socket;
