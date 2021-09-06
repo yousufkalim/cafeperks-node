@@ -27,6 +27,7 @@ async function getById(req, res, next) {
   try {
     let message = await Chat.findById(req.params.id)
       .populate("restaurant_id")
+      .populate("user_id")
       .exec();
     message.messages.map((item, index) => {
       if (!item.isRead) {
@@ -109,16 +110,15 @@ async function sendMessage(req, res, next) {
     message.restaurant_id = chatObj.restaurant_id;
     message.user_id = chatObj.user_id;
 
-    
     if (socket.socket) {
-      console.log("Socket ------> ", params.chat_id, message)
-      socket.io.emit(params.chat_id, message)
+      console.log("Socket ------> ", params.chat_id, message);
+      socket.io.emit(params.chat_id, message);
       socket.io.emit("table-assigned", message);
     }
 
     // return chatObj;
     res.json({
-      status: "200", 
+      status: "200",
       message: "Added successfully",
       message: chatObj,
     });
