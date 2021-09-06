@@ -170,7 +170,7 @@ async function updateStatus(req, res, next) {
           $set: { order_status },
         },
         { new: true }
-      ).populate("resturant_id user_id");
+      );
       if (!doc) {
         return res.status(404).json({ status: 200, message: "User Not Found" });
       }
