@@ -62,8 +62,8 @@ async function getById(req, res, next) {
     const now = new Date();
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const orderDetail = await Order.find({
-      resturant_id: req.params.user_id
-    }).populate("user_id")
+      resturant_id: req.params.user_id,
+    }).populate("user_id");
     // .where({ $or: [{ order_status: 0 }, { createdDate: { $gte: today } }] });
 
     orderDetail ? res.json({ status: 200, orderDetail }) : res.sendStatus(404);
@@ -76,8 +76,8 @@ async function getPastOrderById(req, res, next) {
   try {
     const orderDetail = await Order.find({
       resturant_id: req.params.user_id,
-    }).populate("user_id")
-    
+    }).populate("user_id");
+
     orderDetail ? res.json({ status: 200, orderDetail }) : res.sendStatus(404);
   } catch (err) {
     res.status(500).json(err);
@@ -133,22 +133,37 @@ async function create(req, res, next) {
   }
 }
 async function updateStatus(req, res, next) {
-  try {
-    // const doc = await Order.findById(id);
-    // console.log(doc);
-    // doc.order_status = userParam.order_status;
-    // const updateStatus = await doc.save();
+  // const doc = await Order.findById(id);
+  // console.log(doc);
+  // doc.order_status = userParam.order_status;
+  // const updateStatus = await doc.save();
 
-    // return updateStatus;
+  // return updateStatus;
 
-    const { order_status } = req.body;
+  const { order_status } = req.body;
 
-    // Order status 1 is for acceptance
-    // If order is accepted then a payment is cut from the users card and sent to restaurant
+  // Order status 1 is for acceptance
+  // If order is accepted then a payment is cut from the users card and sent to restaurant
 
-    // Order status 2 is for rejection
+  // Order status 2 is for rejection
 
-    if (order_status === "2" || order_status === "3") {
+  if (order_status === "2" || order_status === "3") {
+    const doc = await Order.findByIdAndUpdate(
+      req.params.id,
+      {
+        $set: { order_status },
+      },
+      { new: true }
+    );
+    if (!doc) {
+      return res.status(404).json({ status: 200, message: "User Not Found" });
+    }
+    if (socket.socket) {
+      socket.io.emit(req.params.id, doc);
+    }
+    return res.json({ status: 200, updateStatus, message: "Success" });
+  } else if (order_status === "1") {
+    try {
       const doc = await Order.findByIdAndUpdate(
         req.params.id,
         {
@@ -157,54 +172,17 @@ async function updateStatus(req, res, next) {
         { new: true }
       );
       if (!doc) {
-        let updateStatus = null;
-        updateStatus
-          ? res.json({ status: 200, updateStatus, message: "Success" })
-          : res.status(404).json({ status: 200, message: "User Not Found" });
+        return res.status(404).json({ status: 200, message: "User Not Found" });
       }
-
-      let updateStatus = doc;
-      updateStatus
-        ? res.json({ status: 200, updateStatus, message: "Success" })
-        : res.status(404).json({ status: 200, message: "User Not Found" });
-    } else if (order_status === "1") {
-      try {
-        const doc = await Order.findByIdAndUpdate(
-          req.params.id,
-          {
-            $set: { order_status },
-          },
-          { new: true }
-        ).populate("resturant_id user_id");
-        if (!doc) {
-          let updateStatus = null;
-          updateStatus
-            ? res.json({ status: 200, updateStatus, message: "Success" })
-            : res.status(404).json({ status: 200, message: "User Not Found" });
-        }
-
-        const charge = await stripe.charges.create({
-          amount: doc.total_price * 100,
-          currency: "eur",
-          receipt_email: doc.user_id.email,
-          transfer_data: {
-            destination: doc.resturant_id.bank.stripeID,
-            amount: doc.total_price * 100,
-          },
-          customer: doc.user_id.creditCard.customerId,
-          description: "Amount Paid by Customer",
-        });
-
-        let updateStatus = doc;
-        updateStatus
-          ? res.json({ status: 200, updateStatus, message: "Success" })
-          : res.status(404).json({ status: 200, message: "User Not Found" });
-      } catch (err) {
-        console.log(err);
+      if (socket.socket) {
+        socket.io.emit(req.params.id, doc);
       }
-    } else throw "Status Code is not correct";
-  } catch (err) {
-    res.status(500).json(err);
+      return res.json({ status: 200, updateStatus, message: "Success" });
+    } catch (err) {
+      console.log(err);
+    }
+  } else {
+    return res.status(400).json({ status: 400, message: "Bad request" });
   }
 }
 
