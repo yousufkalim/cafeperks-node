@@ -14,7 +14,6 @@ const io = require("socket.io")(server, {
 const db = require("./helpers/db");
 const Chat = db.Chat;
 
-
 app.use(cors());
 app.use(logger("dev"));
 const path = require("path");
@@ -27,6 +26,7 @@ app.use(express.json());
 
 app.use("/uploads", express.static("uploads"));
 app.use("/", express.static("views"));
+app.use("/privacy-policy", express.static("views/privacy.html"));
 
 // use JWT auth to secure the api
 //app.use(jwt());
@@ -87,11 +87,11 @@ io.on("connection", (socket) => {
     message.restaurant_id = chatObj.restaurant_id;
     message.user_id = chatObj.user_id;
 
-    console.log("Send Message ---> ", payload)
+    console.log("Send Message ---> ", payload);
 
-    io.emit(params.chat_id, message)
+    io.emit(params.chat_id, message);
     io.emit("table-assigned", message);
-  })
+  });
 
   exports.socket = socket;
   exports.io = io;
