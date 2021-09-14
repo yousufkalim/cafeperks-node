@@ -159,10 +159,16 @@ async function updateStatus(req, res, next) {
       return res.status(404).json({ status: 200, message: "User Not Found" });
     }
     if (socket.socket) {
-      if (order_status === "2") {
-        socket.io.emit(req.params.id, {...doc, message: "Your order has been rejected"});
-      } else {
-        socket.io.emit(req.params.id, {...doc, message: "Your order is ready"});
+      if (order_status === "2" && prev_status !== "3") {
+        socket.io.emit(req.params.id, {
+          ...doc,
+          message: "Your order has been rejected",
+        });
+      } else if (order_status === "3") {
+        socket.io.emit(req.params.id, {
+          ...doc,
+          message: "Your order is ready",
+        });
       }
     }
     return res.json({ status: 200, updateStatus, message: "Success" });
@@ -179,7 +185,10 @@ async function updateStatus(req, res, next) {
         return res.status(404).json({ status: 200, message: "User Not Found" });
       }
       if (socket.socket) {
-        socket.io.emit(req.params.id, {...doc, message: "We are prepairing your order"});
+        socket.io.emit(req.params.id, {
+          ...doc,
+          message: "We are prepairing your order",
+        });
       }
       return res.json({ status: 200, updateStatus, message: "Success" });
     } catch (err) {
