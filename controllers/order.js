@@ -140,7 +140,7 @@ async function updateStatus(req, res, next) {
 
   // return updateStatus;
 
-  const { order_status } = req.body;
+  const { order_status, prev_status } = req.body;
 
   // Order status 1 is for acceptance
   // If order is accepted then a payment is cut from the users card and sent to restaurant
