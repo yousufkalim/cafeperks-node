@@ -147,7 +147,7 @@ async function updateStatus(req, res, next) {
 
   // Order status 2 is for rejection
 
-  if (order_status === "2" || order_status === "3") {
+  try {
     const doc = await Order.findByIdAndUpdate(
       req.params.id,
       {
@@ -158,44 +158,29 @@ async function updateStatus(req, res, next) {
     if (!doc) {
       return res.status(404).json({ status: 200, message: "User Not Found" });
     }
+
     if (socket.socket) {
-      if (order_status === "2" && prev_status !== "3") {
+      if (order_status === "1") {
         socket.io.emit(req.params.id, {
+          ...doc,
+          message: "We are preparing your order",
+        });
+      } else if (order_status === "2") {
+        socket.io.emit(id, {
           ...doc,
           message: "Your order has been rejected",
         });
       } else if (order_status === "3") {
-        socket.io.emit(req.params.id, {
+        socket.io.emit(id, {
           ...doc,
           message: "Your order is ready",
         });
       }
     }
+
     return res.json({ status: 200, updateStatus, message: "Success" });
-  } else if (order_status === "1") {
-    try {
-      const doc = await Order.findByIdAndUpdate(
-        req.params.id,
-        {
-          $set: { order_status },
-        },
-        { new: true }
-      );
-      if (!doc) {
-        return res.status(404).json({ status: 200, message: "User Not Found" });
-      }
-      if (socket.socket) {
-        socket.io.emit(req.params.id, {
-          ...doc,
-          message: "We are prepairing your order",
-        });
-      }
-      return res.json({ status: 200, updateStatus, message: "Success" });
-    } catch (err) {
-      console.log(err);
-    }
-  } else {
-    return res.status(400).json({ status: 400, message: "Bad request" });
+  } catch (err) {
+    console.log(err);
   }
 }
 
