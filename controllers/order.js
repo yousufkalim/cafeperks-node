@@ -166,12 +166,12 @@ async function updateStatus(req, res, next) {
           message: "We are preparing your order",
         });
       } else if (order_status === "2") {
-        socket.io.emit(id, {
+        socket.io.emit(req.params.id, {
           ...doc,
           message: "Your order has been rejected",
         });
       } else if (order_status === "3") {
-        socket.io.emit(id, {
+        socket.io.emit(req.params.id, {
           ...doc,
           message: "Your order is ready",
         });
