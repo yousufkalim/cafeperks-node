@@ -187,7 +187,7 @@ async function updateStatus(req, res, next) {
       if (socket.socket) {
         socket.io.emit(req.params.id, {
           ...doc,
-          message: "We are prepairing your order",
+          message: "We are preparing your order",
         });
       }
       return res.json({ status: 200, updateStatus, message: "Success" });
