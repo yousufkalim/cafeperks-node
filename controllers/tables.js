@@ -178,6 +178,15 @@ async function assignTable(req, res, next) {
       users_id: req.body.user_id,
     }); //check if user is already assigned to this table
 
+    const oldChat = await Chat.findOneAndRemove({ user_id: req.body.user_id });
+    if (oldChat) {
+      await Tables.findByIdAndUpdate(req.params.id, {
+        chats_id: {
+          $pull: oldChat._id
+        }
+      })
+    }
+
     if (isUserAssigned === null) {
       // check if user is currently not assigned to this table
       await removeAllAssignedTables(req.params.id, req.body); // remove any previously assigned tables
