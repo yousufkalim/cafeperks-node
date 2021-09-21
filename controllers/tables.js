@@ -174,22 +174,15 @@ async function assignTable(req, res, next) {
       .populate("users_id")
       .populate("chats_id")
       .exec();
-    const isUserAssigned = await Tables.findById(req.params.id).where({
-      users_id: req.body.user_id,
-    }); //check if user is already assigned to this table
+    // const isUserAssigned = await Tables.findById(req.params.id).where({
+    //   users_id: req.body.user_id,
+    // }); //check if user is already assigned to this table
 
-    const oldChat = await Chat.findOneAndRemove({ user_id: req.body.user_id });
-    if (oldChat) {
-      await Tables.findByIdAndUpdate(req.params.id, {
-        chats_id: {
-          $pull: oldChat._id
-        }
-      })
-    }
+    await Chat.findOneAndRemove({ user_id: req.body.user_id });
 
-    if (isUserAssigned === null) {
+    if (true) {
       // check if user is currently not assigned to this table
-      await removeAllAssignedTables(req.params.id, req.body); // remove any previously assigned tables
+      // await removeAllAssignedTables(req.params.id, req.body); // remove any previously assigned tables
       user.users_id.push(req.body.user_id); // only then assign table
       const chatData = {
         table_id: req.params.id,
@@ -220,6 +213,7 @@ async function assignTable(req, res, next) {
 
     res.json(data);
   } catch (err) {
+    // console.log("Error ----> ", err);
     next(err);
   }
 }
