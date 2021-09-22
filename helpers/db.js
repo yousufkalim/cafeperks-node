@@ -12,7 +12,7 @@ const connectionOptions = {
 // );
 // mongoose.connect('mongodb://REDACTED:REDACTED@table-mongo-db.ysqaq.mongodb.net/<dbname>?retryWrites=true&w=majority',connectionOptions)
 mongoose
-  .connect(
+  .connect(process.env.DB_URL || 
     "mongodb://REDACTED:REDACTED@cluster0.es81r.mongodb.net/cafeperks",
     // "mongodb://localhost:27017/cafePerks",
     connectionOptions
