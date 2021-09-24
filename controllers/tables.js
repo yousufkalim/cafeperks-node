@@ -178,7 +178,7 @@ async function assignTable(req, res, next) {
     //   users_id: req.body.user_id,
     // }); //check if user is already assigned to this table
 
-    await Chat.findOneAndRemove({ user_id: req.body.user_id });
+    await Chat.findOneAndRemove({ table_id: req.params.id });
 
     if (true) {
       // check if user is currently not assigned to this table
