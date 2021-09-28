@@ -168,7 +168,6 @@ async function unAssignAfterInterval(req, res, next) {
 // function to assign table to user with user id
 async function assignTable(req, res, next) {
   try {
-    console.log(req.body);
     const user = await Tables.findById(req.params.id)
       .populate("resturant_id")
       .populate("users_id")
@@ -183,7 +182,7 @@ async function assignTable(req, res, next) {
     if (true) {
       // check if user is currently not assigned to this table
       // await removeAllAssignedTables(req.params.id, req.body); // remove any previously assigned tables
-      user.users_id.push(req.body.user_id); // only then assign table
+      user.users_id = [req.body.user_id]; // only then assign table
       const chatData = {
         table_id: req.params.id,
         restaurant_id: user.resturant_id.id,
@@ -192,7 +191,7 @@ async function assignTable(req, res, next) {
       const chatObj = new Chat(chatData);
       console.log(chatObj);
       const chat = await chatObj.save();
-      user.chats_id.push(chat.id);
+      user.chats_id = [chat.id];
 
       //console.log('\n user inside \n'+JSON.stringify(user,null,2));
     }
@@ -213,6 +212,7 @@ async function assignTable(req, res, next) {
 
     res.json(data);
   } catch (err) {
+    console.log("error message: ", err.message);
     // console.log("Error ----> ", err);
     next(err);
   }
