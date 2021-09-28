@@ -1,6 +1,9 @@
 # Uploads
 /.vscode
-/uploads
+/uploads/dishes
+/uploads/qrCode
+/uploads/slider
+/uploads/users
 
 
 # Logs
