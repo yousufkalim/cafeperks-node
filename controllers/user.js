@@ -238,7 +238,9 @@ async function create(req, res, next) {
     // validate
 
     if (await User.findOne({ email: req.body.email })) {
-      throw 'Email "' + req.body.email + '" is already taken';
+      return res
+        .status(400)
+        .json({ message: 'Email "' + req.body.email + '" is already taken' });
     }
 
     if (req.file) {

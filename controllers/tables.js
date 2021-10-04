@@ -178,24 +178,27 @@ async function assignTable(req, res, next) {
     // }); //check if user is already assigned to this table
 
     await Chat.findOneAndRemove({ table_id: req.params.id });
+    await Chat.findOneAndRemove({ user_id: req.body.user_id });
 
-    if (true) {
-      // check if user is currently not assigned to this table
-      // await removeAllAssignedTables(req.params.id, req.body); // remove any previously assigned tables
-      user.users_id = [req.body.user_id]; // only then assign table
-      const chatData = {
-        table_id: req.params.id,
-        restaurant_id: user.resturant_id.id,
-        user_id: req.body.user_id,
-      };
-      const chatObj = new Chat(chatData);
-      console.log(chatObj);
-      const chat = await chatObj.save();
-      user.chats_id = [chat.id];
+    // check if user is currently not assigned to this table
+    // await removeAllAssignedTables(req.params.id, req.body); // remove any previously assigned tables
+    user.users_id.push(req.body.user_id); // only then assign table-
+    const chatData = {
+      table_id: req.params.id,
+      restaurant_id: user.resturant_id.id,
+      user_id: req.body.user_id,
+    };
+    const chatObj = new Chat(chatData);
+    console.log(chatObj);
+    const chat = await chatObj.save();
+    user.chats_id.push(chat.id);
 
-      //console.log('\n user inside \n'+JSON.stringify(user,null,2));
-    }
-    await user.save();
+    //console.log('\n user inside \n'+JSON.stringify(user,null,2));
+
+    await Tables.findByIdAndUpdate(req.params.id, {
+      $set: { users_id: [req.body.user_id], chats_id: [chat.id] },
+    });
+
     console.log("\n user outside \n" + JSON.stringify(user, null, 2));
     await unAssignAfterInterval(req, res, next);
     if (socket.socket) {
@@ -212,7 +215,7 @@ async function assignTable(req, res, next) {
 
     res.json(data);
   } catch (err) {
-    console.log("error message: ", err.message);
+    console.log("error message: ", err);
     // console.log("Error ----> ", err);
     res.status(500).json(err);
   }
