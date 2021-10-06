@@ -6,6 +6,7 @@ const {
   getById,
   getCurrentById,
   create,
+  updatePassword,
   update,
   _delete,
   createSocial,
@@ -37,6 +38,8 @@ router.get("/", getAll);
 router.get("/current", getCurrentById);
 router.get("/:id", getById);
 router.put("/:id", uploadUsers.single("photo"), update);
+// update profile password
+router.put("/updatePassword/:id", updatePassword);
 router.put("/updateuserbyadmin/:id", updateUserByadminSide);
 router.put("/addCreditCard/:id", addCreditCard); // Id in Params is User Id
 router.put("/removeCreditCard/:id", removeCreditCard); // Id in Params is User Id

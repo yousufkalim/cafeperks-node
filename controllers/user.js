@@ -16,6 +16,7 @@ module.exports = {
   getById,
   getCurrentById,
   create,
+  updatePassword,
   update,
   _delete,
   createSocial,
@@ -262,44 +263,51 @@ async function create(req, res, next) {
     res.status(500).json(err);
   }
 }
+// update password
+async function updatePassword(req, res) {
+  try {
+    const data = req.body;
+    let userId = req.params.id;
+    let oldPassword = data.password;
+    let newPassword = data.newPassword;
+    let user = await User.findOne({ _id: req.params.id }); // Check if token exist
+    if (!user) return res.status(404).send({ message: "User Not Found" });
+    // Check if user password is correct
+    const isCorrect = await bcrypt.compare(oldPassword, user.password);
+    if (!isCorrect)
+      return res.status(404).send({ message: "Old Password Invalid" });
+    const hash = await bcrypt.hash(newPassword, 10); // hashing password
 
+    user = await User.findByIdAndUpdate(
+      {
+        _id: userId,
+      },
+      {
+        $set: {
+          password: hash,
+        },
+      },
+      {
+        new: true,
+      }
+    );
+
+    res.json({ message: "Password Updated", user });
+  } catch (error) {
+    console.log("Error--->", error);
+    res.status(500).json({ message: error.message });
+  }
+}
 async function update(req, res, next) {
   try {
     const user = await User.findById(req.params.id);
-    //    console.log(JSON.stringify(user));
-
-    // validate
-    if (!user) throw "User not found";
-    // if (await User.findOne({ email: userParam.email })) {
-    //     throw 'Email "' + userParam.email + '" is already taken';
-    // }
-
-    // hash password if it was entered
-
+    if (!user) return res.status(404).send({ message: "User Not Found" });
     if (req.file) {
       req.body = { ...req.body, photo: req.file.path };
     }
-
-    if (req.body.password != undefined) {
-      if (await bcrypt.compare(req.body.password, user.password)) {
-        req.body.password = req.body.newPassword;
-        req.body.password = await bcrypt.hash(req.body.password, 10);
-        // copy userParam properties to user
-        Object.assign(user, req.body);
-
-        userData = await user.save();
-        res.json({ user: userData });
-      } else {
-        res.json({ message: "Incorrect old password" });
-      }
-    } else {
-      // copy userParam properties to user
-      delete userParam.body.password;
-      delete userParam.body.newPassword;
-      Object.assign(user, req.body);
-      userData = await user.save();
-      res.json({ user: userData });
-    }
+    Object.assign(user, req.body);
+    userData = await user.save();
+    res.json({ user: userData });
   } catch (err) {
     res.status(500).json(err);
   }
