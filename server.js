@@ -58,6 +58,8 @@ app.use("/slider", require("./routes/slider"));
 
 app.use("/category", require("./routes/category"));
 
+app.use("/notification", require("./routes/notification")); //// route to send push notifications
+
 // global error handler
 app.use(errorHandler);
 
