@@ -13,6 +13,7 @@ const schema = new Schema({
   role: { type: String, default: "user" },
   isSocial: { type: Boolean, default: false },
   cartCount: { type: Number, default: 0 },
+  token: { type: String },
   creditCard: {
     name: String,
     lastFourDigits: String,

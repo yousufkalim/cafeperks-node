@@ -14,6 +14,7 @@ const {
   updateUserByadminSide,
   addCreditCard,
   removeCreditCard,
+  logout,
 } = require("../controllers/user");
 const multer = require("multer");
 
@@ -29,6 +30,7 @@ const uploadUsers = multer({ storage: storage });
 
 // routes
 router.post("/authenticate", authenticate);
+router.put("/logout", logout);
 router.post("/authenticate_social", authenticateSocial);
 
 router.post("/register", uploadUsers.single("photo"), create);

@@ -24,6 +24,7 @@ module.exports = {
   updateUserByadminSide,
   addCreditCard,
   removeCreditCard,
+  logout,
 };
 
 async function authenticate(req, res, next) {
@@ -32,10 +33,20 @@ async function authenticate(req, res, next) {
     const password = req.body.password;
     const user = await User.findOne({ email });
 
+    if (user.token) {
+      return res.status(403).json({
+        status: 400,
+        message: "User is already logged in on another device.",
+      });
+    }
+
     if (user && bcrypt.compareSync(password, user.password)) {
       const token = jwt.sign({ sub: user.id }, configs.secret, {
         expiresIn: "7d",
       });
+      user.token = token;
+      await user.save();
+
       user.cartCount = await getCartCount(user.id);
       const table = await getAssignedTable(user.id);
       if (table != null) {
@@ -406,6 +417,19 @@ async function removeCreditCard(req, res, next) {
     userInDb
       ? res.json({ status: 200, user: userInDb })
       : res.status(400).json({ status: 400, message: "User Not Found" });
+  } catch (err) {
+    res.status(500).json(err);
+  }
+}
+
+// Logout
+async function logout(req, res) {
+  try {
+    const { email } = req.body;
+    const user = await User.findOne({ email });
+    user.token = undefined;
+    await user.save();
+    res.json(user);
   } catch (err) {
     res.status(500).json(err);
   }
