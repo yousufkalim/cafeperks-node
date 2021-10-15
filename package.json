@@ -9,7 +9,7 @@
   },
   "scripts": {
     "dev": "nodemon ./server.js",
-    "deploy": "sudo chmod 644 .git/index && git pull origin main && npm install && pm2 restart 2"
+    "deploy": "sudo chmod 644 .git/index && git pull origin main && npm install && sudo pm2 restart 2"
   },
   "dependencies": {
     "axios": "^0.21.1",
