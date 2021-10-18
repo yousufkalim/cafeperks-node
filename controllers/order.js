@@ -104,7 +104,7 @@ async function create(req, res, next) {
       dish_id.push(element.dish_id.id);
     });
 
-    pushNotificattion(token, "Order received", "We have received your order");
+    await pushNotificattion(token, "Order received", "We have received your order");
     if (socket.socket) {
       socket.io.emit("order", {
         ...order._doc,
@@ -166,7 +166,7 @@ async function updateStatus(req, res, next) {
 
     if (socket.socket) {
       if (order_status === "1") {
-        pushNotificattion(
+        await pushNotificattion(
           token,
           "Order preparing",
           "We are preparing your order"
@@ -176,7 +176,7 @@ async function updateStatus(req, res, next) {
           message: "We are preparing your order",
         });
       } else if (order_status === "2") {
-        pushNotificattion(
+        await pushNotificattion(
           token,
           "Order rejected",
           "Your order has been rejected"
@@ -187,7 +187,7 @@ async function updateStatus(req, res, next) {
           message: "Your order has been rejected",
         });
       } else if (order_status === "3") {
-        pushNotificattion(token, "Order ready", "Your order is ready");
+        await pushNotificattion(token, "Order ready", "Your order is ready");
         socket.io.emit(doc.user_id, {
           ...doc,
           message: "Your order is ready",
