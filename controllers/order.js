@@ -18,6 +18,7 @@ const fs = require("fs");
 const { nextTick } = require("process");
 const stripe_sk = config.stripe_sk;
 const stripe = Stripe(stripe_sk);
+const { pushNotificattion } = require("../helpers/notification");
 
 module.exports = {
   getAll,
@@ -86,6 +87,8 @@ async function getPastOrderById(req, res, next) {
 
 async function create(req, res, next) {
   try {
+    let { token } = req.body;
+    delete req.body.token;
     let userParams = req.body;
     const order = new Order(userParams);
     // save user
@@ -101,6 +104,7 @@ async function create(req, res, next) {
       dish_id.push(element.dish_id.id);
     });
 
+    pushNotificattion(token, "Order received", "We have received your order");
     if (socket.socket) {
       socket.io.emit("order", {
         ...order._doc,
@@ -140,7 +144,8 @@ async function updateStatus(req, res, next) {
 
   // return updateStatus;
 
-  const { order_status } = req.body;
+  const { order_status, token } = req.body;
+  delete req.body.token;
 
   // Order status 1 is for acceptance
   // If order is accepted then a payment is cut from the users card and sent to restaurant
@@ -161,16 +166,28 @@ async function updateStatus(req, res, next) {
 
     if (socket.socket) {
       if (order_status === "1") {
+        pushNotificattion(
+          token,
+          "Order preparing",
+          "We are preparing your order"
+        );
         socket.io.emit(doc.user_id, {
           ...doc,
           message: "We are preparing your order",
         });
       } else if (order_status === "2") {
+        pushNotificattion(
+          token,
+          "Order rejected",
+          "Your order has been rejected"
+        );
+
         socket.io.emit(doc.user_id, {
           ...doc,
           message: "Your order has been rejected",
         });
       } else if (order_status === "3") {
+        pushNotificattion(token, "Order ready", "Your order is ready");
         socket.io.emit(doc.user_id, {
           ...doc,
           message: "Your order is ready",
