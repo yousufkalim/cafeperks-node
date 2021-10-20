@@ -87,8 +87,6 @@ async function getPastOrderById(req, res, next) {
 
 async function create(req, res, next) {
   try {
-    let { token } = req.body;
-    delete req.body.token;
     let userParams = req.body;
     const order = new Order(userParams);
     // save user
@@ -103,8 +101,11 @@ async function create(req, res, next) {
     cartItems.forEach((element) => {
       dish_id.push(element.dish_id.id);
     });
-
-    await pushNotificattion(token, "Order received", "We have received your order");
+    await pushNotificattion(
+      user.fcmToken,
+      "Order received",
+      "We have received your order"
+    );
     if (socket.socket) {
       socket.io.emit("order", {
         ...order._doc,
@@ -144,8 +145,7 @@ async function updateStatus(req, res, next) {
 
   // return updateStatus;
 
-  const { order_status, token } = req.body;
-  delete req.body.token;
+  const { order_status } = req.body;
 
   // Order status 1 is for acceptance
   // If order is accepted then a payment is cut from the users card and sent to restaurant
@@ -163,11 +163,11 @@ async function updateStatus(req, res, next) {
     if (!doc) {
       return res.status(404).json({ status: 200, message: "User Not Found" });
     }
-
+    const user = await User.findById(req.body.user_id);
     if (socket.socket) {
       if (order_status === "1") {
         await pushNotificattion(
-          token,
+          user.fcmToken,
           "Order preparing",
           "We are preparing your order"
         );
@@ -177,7 +177,7 @@ async function updateStatus(req, res, next) {
         });
       } else if (order_status === "2") {
         await pushNotificattion(
-          token,
+          user.fcmToken,
           "Order rejected",
           "Your order has been rejected"
         );
@@ -187,7 +187,11 @@ async function updateStatus(req, res, next) {
           message: "Your order has been rejected",
         });
       } else if (order_status === "3") {
-        await pushNotificattion(token, "Order ready", "Your order is ready");
+        await pushNotificattion(
+          user.fcmToken,
+          "Order ready",
+          "Your order is ready"
+        );
         socket.io.emit(doc.user_id, {
           ...doc,
           message: "Your order is ready",

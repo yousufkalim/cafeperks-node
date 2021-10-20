@@ -45,6 +45,7 @@ async function authenticate(req, res, next) {
         expiresIn: "7d",
       });
       user.token = token;
+      user.fcmToken = req.body.fcmToken;
       await user.save();
 
       user.cartCount = await getCartCount(user.id);
