@@ -11,6 +11,7 @@ const Order = db.Order;
 const Chat = db.Chat;
 const Rating = db.Rating;
 const User = db.User;
+const Resturant = db.Resturant;
 const RatingQueue = db.RatingQueue;
 const mongoose = require("mongoose");
 const Stripe = require("stripe");
@@ -91,9 +92,9 @@ async function create(req, res, next) {
     const order = new Order(userParams);
     // save user
 
-    const user_id = userParams.user_id;
+    const resturantId = userParams.resturant_id;
 
-    const user = await User.findById(user_id);
+    const resturant = await Resturant.findById(resturantId);
 
     const restaurant_id = userParams.resturant_id;
     const cartItems = [...userParams.cart_items];
@@ -102,7 +103,7 @@ async function create(req, res, next) {
       dish_id.push(element.dish_id.id);
     });
     await pushNotificattion(
-      user.fcmToken,
+      resturant.fcmToken,
       "Order received",
       "We have received your order"
     );
@@ -159,7 +160,7 @@ async function updateStatus(req, res, next) {
         $set: { order_status },
       },
       { new: true }
-    );
+    ).populate("user_id");
     if (!doc) {
       return res.status(404).json({ status: 200, message: "User Not Found" });
     }
@@ -167,7 +168,7 @@ async function updateStatus(req, res, next) {
     if (socket.socket) {
       if (order_status === "1") {
         await pushNotificattion(
-          user.fcmToken,
+          doc.user_id.fcmToken,
           "Order preparing",
           "We are preparing your order"
         );
@@ -177,7 +178,7 @@ async function updateStatus(req, res, next) {
         });
       } else if (order_status === "2") {
         await pushNotificattion(
-          user.fcmToken,
+          doc.user_id.fcmToken,
           "Order rejected",
           "Your order has been rejected"
         );
@@ -188,7 +189,7 @@ async function updateStatus(req, res, next) {
         });
       } else if (order_status === "3") {
         await pushNotificattion(
-          user.fcmToken,
+          doc.user_id.fcmToken,
           "Order ready",
           "Your order is ready"
         );

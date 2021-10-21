@@ -24,6 +24,7 @@ const schema = new Schema({
     front: String,
     back: String,
   },
+  fcmToken: { type: String },
 });
 
 schema.set("toJSON", {
