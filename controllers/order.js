@@ -163,7 +163,6 @@ async function updateStatus(req, res, next) {
     if (!doc) {
       return res.status(404).json({ status: 200, message: "User Not Found" });
     }
-    const user = await User.findById(req.body.user_id);
     if (socket.socket) {
       if (order_status === "1") {
         await pushNotificattion(
@@ -171,7 +170,7 @@ async function updateStatus(req, res, next) {
           "Order preparing",
           "We are preparing your order"
         );
-        socket.io.emit(doc.user_id, {
+        socket.io.emit(doc.user_id._id, {
           ...doc,
           message: "We are preparing your order",
         });
@@ -182,7 +181,7 @@ async function updateStatus(req, res, next) {
           "Your order has been rejected"
         );
 
-        socket.io.emit(doc.user_id, {
+        socket.io.emit(doc.user_id._id, {
           ...doc,
           message: "Your order has been rejected",
         });
@@ -192,7 +191,7 @@ async function updateStatus(req, res, next) {
           "Order ready",
           "Your order is ready"
         );
-        socket.io.emit(doc.user_id, {
+        socket.io.emit(doc.user_id._id, {
           ...doc,
           message: "Your order is ready",
         });
