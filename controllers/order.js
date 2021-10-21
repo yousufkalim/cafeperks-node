@@ -92,11 +92,10 @@ async function create(req, res, next) {
     const order = new Order(userParams);
     // save user
 
-    const resturantId = userParams.resturant_id;
-
-    const resturant = await Resturant.findById(resturantId);
-
+    const user_id = userParams.user_id;
     const restaurant_id = userParams.resturant_id;
+    const resturant = await Resturant.findById(restaurant_id);
+    const user = await User.findById(user_id);
     const cartItems = [...userParams.cart_items];
     const dish_id = [];
     cartItems.forEach((element) => {
