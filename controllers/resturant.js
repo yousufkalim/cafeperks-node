@@ -28,6 +28,8 @@ async function authenticate(req, res, next) {
     let user = await Resturant.findOne({ email: req.body.username });
 
     if (user && bcrypt.compareSync(req.body.password, user.password)) {
+      user.fcmToken = req.body.fcmToken;
+      await user.save();
       const token = jwt.sign({ sub: user.id }, config.secret, {
         expiresIn: "7d",
       });
@@ -37,17 +39,9 @@ async function authenticate(req, res, next) {
         token,
         id,
       };
-      user
-        ? res.json(user)
-        : res
-            .status(400)
-            .json({ message: "Username or password is incorrect" });
+      res.json(user);
     } else {
-      user
-        ? res.json(user)
-        : res
-            .status(400)
-            .json({ message: "Username or password is incorrect" });
+      res.status(400).json({ message: "Username or password is incorrect" });
     }
   } catch (err) {
     res.status(500).json(err);
