@@ -8,6 +8,7 @@ const {
   _delete,
   removeAll,
   changeQuantityInCart,
+  cartCount,
 } = require("../controllers/cart");
 
 // routes
@@ -18,6 +19,7 @@ router.get("/:user_id", getById);
 router.post("/Update/:id", updateQuntity);
 router.delete("/:id", _delete);
 router.put("/changeQuantityInCart/:id", changeQuantityInCart);
+router.get("/cartCount/:user_id", cartCount);
 
 module.exports = router;
 

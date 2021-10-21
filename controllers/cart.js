@@ -17,6 +17,7 @@ module.exports = {
   _delete,
   removeAll,
   changeQuantityInCart,
+  cartCount,
 };
 async function getAll(req, res, next) {
   try {
@@ -185,6 +186,19 @@ async function changeQuantityInCart(req, res, next) {
         message: "Cart Item Not Found",
       });
     else res.json({ status: "200", message: "successfully Add", Cartdata });
+  } catch (err) {
+    res.status(500).json(err);
+  }
+}
+
+async function cartCount(req, res) {
+  try {
+    const userCart = await Cart.find({ user_id: req.params.user_id });
+    let productCount = 0;
+    userCart.map((item) => {
+      productCount += item.dish_quantitiy;
+    });
+    res.json({ status: 200, productCount });
   } catch (err) {
     res.status(500).json(err);
   }
