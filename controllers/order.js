@@ -163,17 +163,20 @@ async function updateStatus(req, res, next) {
     if (!doc) {
       return res.status(404).json({ status: 200, message: "User Not Found" });
     }
-    if (socket.socket) {
+
+    
       if (order_status === "1") {
         await pushNotificattion(
           doc.user_id.fcmToken,
           "Order preparing",
           "We are preparing your order"
         );
+        if (socket.socket) {
         socket.io.emit(doc.user_id._id, {
           ...doc,
           message: "We are preparing your order",
         });
+      }
       } else if (order_status === "2") {
         await pushNotificattion(
           doc.user_id.fcmToken,
@@ -181,22 +184,26 @@ async function updateStatus(req, res, next) {
           "Your order has been rejected"
         );
 
+        if (socket.socket) {
         socket.io.emit(doc.user_id._id, {
           ...doc,
           message: "Your order has been rejected",
         });
+      }
       } else if (order_status === "3") {
         await pushNotificattion(
           doc.user_id.fcmToken,
           "Order ready",
           "Your order is ready"
         );
+        if (socket.socket) {
         socket.io.emit(doc.user_id._id, {
           ...doc,
           message: "Your order is ready",
         });
       }
-    }
+      }
+    
 
     return res.json({ status: 200, updateStatus, message: "Success" });
   } catch (err) {

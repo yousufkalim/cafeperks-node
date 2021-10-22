@@ -24,6 +24,5 @@ function pushNotificattion(token, title, body) {
   };
 
   // firebase admin function to send push notification
-  console.log(token);
   return admin.messaging().sendToDevice(token, message_notification, options);
 }
