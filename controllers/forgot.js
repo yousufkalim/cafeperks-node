@@ -60,13 +60,13 @@ async function sendEmail(email, password) {
   var transporter = nodemailer.createTransport({
     service: "gmail",
     auth: {
-      user: "cafeperks.falcon@gmail.com",
-      pass: "cafeperks123",
+      user: "info.cafeperks@gmail.com",
+      pass: "cafeperks321",
     },
   });
 
   var mailOptions = {
-    from: "cafeperks.falcon@gmail.com",
+    from: "info.cafeperks@gmail.com",
     to: email,
     subject: "Your New Password Is",
     text: password,
