@@ -77,7 +77,7 @@ async function sendEmail(email, password) {
       console.log(error);
       return { success: false, message: "Something Went Wrong" };
     } else {
-      return { success: true, message: "Password Changed" };
+      return { success: true, message: "Email sent successfully" };
     }
   });
 }

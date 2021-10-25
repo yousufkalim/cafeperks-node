@@ -104,7 +104,7 @@ async function create(req, res, next) {
     await pushNotificattion(
       resturant.fcmToken,
       "Order received",
-      "We have received your order"
+      "You have a pending order"
     );
     if (socket.socket) {
       socket.io.emit("order", {
