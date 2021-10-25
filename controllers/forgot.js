@@ -30,7 +30,7 @@ async function resetPassword(req, res, next) {
         customer.password = hashedPassword;
         await customer.save();
         sendEmail(params.email, randomPassword);
-        reset = { success: true, message: "Password Changed" };
+        reset = { success: true, message: "Email sent successfully" };
         res.json(reset);
       } else {
         reset = { success: false, message: "Email does not exist" };
@@ -44,7 +44,7 @@ async function resetPassword(req, res, next) {
         rest.password = hashedPassword;
         await rest.save();
         sendEmail(params.email, randomPassword);
-        reset = { success: true, message: "Password Changed" };
+        reset = { success: true, message: "Email sent successfully" };
         res.json(reset);
       } else {
         reset = { success: false, message: "Email does not exist" };
