@@ -101,11 +101,13 @@ async function create(req, res, next) {
     cartItems.forEach((element) => {
       dish_id.push(element.dish_id.id);
     });
-    await pushNotificattion(
-      resturant.fcmToken,
-      "Order received",
-      "You have a pending order"
-    );
+    if (resturant.fcmToken) {
+      await pushNotificattion(
+        resturant.fcmToken,
+        "Order received",
+        "You have a pending order"
+      );
+    }
     if (socket.socket) {
       socket.io.emit("order", {
         ...order._doc,
