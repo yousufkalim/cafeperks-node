@@ -33,14 +33,17 @@ async function authenticate(req, res, next) {
     const password = req.body.password;
     const user = await User.findOne({ email });
 
-    if (user.token) {
+    if (!user) {
+      return res.status(404).json({
+        status: 404,
+        message: "User not found.",
+      });
+    } else if (user.token) {
       return res.status(403).json({
-        status: 400,
+        status: 403,
         message: "User is already logged in on another device.",
       });
-    }
-
-    if (user && bcrypt.compareSync(password, user.password)) {
+    } else if (user && bcrypt.compareSync(password, user.password)) {
       const token = jwt.sign({ sub: user.id }, configs.secret, {
         expiresIn: "7d",
       });
