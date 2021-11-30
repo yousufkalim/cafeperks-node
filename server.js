@@ -101,6 +101,11 @@ io.on("connection", (socket) => {
     }
   });
 
+  // Waiter Request Bell for restaurant
+  socket.on("waiter-request", (payload) => {
+    io.emit("waiter-request", payload);
+  });
+
   exports.socket = socket;
   exports.io = io;
 });
